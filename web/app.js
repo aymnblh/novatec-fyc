@@ -1,8 +1,9 @@
-/* NOVATEC — Interface simple côte à côte sans onglets (RAG Vectoriel vs GraphRAG) */
+/* NOVATEC — Interface simple côte à côte sans onglets (Google Gemini API uniquement) */
 
 const state = {
   documents: {},
   topK: 4,
+  ready: false,
 };
 
 function escapeHtml(str) {
@@ -48,7 +49,7 @@ function addLoadingBubble(container, kind) {
   clearEmpty(container);
   const el = document.createElement("div");
   el.className = `msg msg-bot ${kind === "rag" ? "msg-bot-rag" : "msg-bot-graph"}`;
-  el.textContent = "Recherche en cours...";
+  el.textContent = "Appel Gemini API en cours...";
   container.appendChild(el);
   container.scrollTop = container.scrollHeight;
   return el;
@@ -124,7 +125,20 @@ function renderBotBubble(el, data, kind) {
   });
 }
 
+function ensureKeyOrPrompt() {
+  if (!state.ready) {
+    document.getElementById("config-modal").classList.remove("hidden");
+    const fb = document.getElementById("cfg-feedback");
+    fb.className = "cfg-feedback cfg-err";
+    fb.textContent = "Renseignez d'abord votre clé GEMINI_API_KEY (ou ajoutez-la dans .env).";
+    fb.classList.remove("hidden");
+    return false;
+  }
+  return true;
+}
+
 async function askRag(question) {
+  if (!ensureKeyOrPrompt()) return;
   const box = document.getElementById("rag-messages");
   addUserBubble(box, question);
   const bubble = addLoadingBubble(box, "rag");
@@ -142,6 +156,7 @@ async function askRag(question) {
 }
 
 async function askGraph(question) {
+  if (!ensureKeyOrPrompt()) return;
   const box = document.getElementById("graph-messages");
   addUserBubble(box, question);
   const bubble = addLoadingBubble(box, "graph");
@@ -159,6 +174,7 @@ async function askGraph(question) {
 }
 
 async function askBoth(question) {
+  if (!ensureKeyOrPrompt()) return;
   const ragBox = document.getElementById("rag-messages");
   const graphBox = document.getElementById("graph-messages");
   addUserBubble(ragBox, question);
@@ -188,26 +204,28 @@ async function askBoth(question) {
 async function refreshStatus() {
   const s = await apiJson("/api/status");
   state.topK = s.vector_top_k;
-  document.getElementById("status-text").textContent = `${s.llm_provider} (${s.llm_model})`;
-  document.getElementById("rag-meta").textContent =
-    `${s.vector_store} · top_k=${s.vector_top_k} · ${s.num_chunks} chunks`;
-  const gs = s.graph_stats || {};
-  document.getElementById("graph-meta").textContent =
-    `${gs.num_nodes ?? 0} entités · ${gs.num_edges ?? 0} relations · ${gs.num_communities ?? 0} communautés`;
+  state.ready = Boolean(s.ready);
 
-  document.getElementById("cfg-provider").value = s.llm_provider;
-  document.getElementById("cfg-model").value = s.llm_model;
-  document.getElementById("cfg-embedding").value = s.embedding_provider;
-  document.getElementById("cfg-vstore").value = s.vector_store.startsWith("chromadb") ? "chromadb" : "faiss";
+  const statusEl = document.getElementById("status-text");
+  if (s.ready) {
+    statusEl.textContent = `Gemini · ${s.gemini_model}`;
+    statusEl.style.color = "#15803d";
+  } else {
+    statusEl.textContent = "Clé GEMINI_API_KEY requise";
+    statusEl.style.color = "#b91c1c";
+  }
+
+  document.getElementById("rag-meta").textContent =
+    `FAISS + ${s.gemini_embedding_model} · top_k=${s.vector_top_k} · ${s.num_chunks} chunks`;
+  const gs = s.graph_stats || {};
+  document.getElementById("graph-meta").textContent = s.ready
+    ? `${gs.num_nodes ?? 0} entités · ${gs.num_edges ?? 0} relations · ${gs.num_communities ?? 0} communautés`
+    : "En attente de la clé GEMINI_API_KEY";
+
+  document.getElementById("cfg-model").value = s.gemini_model;
+  document.getElementById("cfg-embedding").value = s.gemini_embedding_model;
   document.getElementById("cfg-topk").value = s.vector_top_k;
   document.getElementById("cfg-hops").value = s.graph_max_hops;
-  syncProviderFields();
-}
-
-function syncProviderFields() {
-  const p = document.getElementById("cfg-provider").value;
-  document.getElementById("cfg-ollama-row").classList.toggle("hidden", p !== "ollama");
-  document.getElementById("cfg-apikey-row").classList.toggle("hidden", p === "ollama" || p === "local_extractive");
 }
 
 async function loadPresets() {
@@ -293,23 +311,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("open-config-btn").addEventListener("click", () => cfgModal.classList.remove("hidden"));
   document.getElementById("close-config-btn").addEventListener("click", closeCfg);
   document.getElementById("cancel-config-btn").addEventListener("click", closeCfg);
-  document.getElementById("cfg-provider").addEventListener("change", syncProviderFields);
 
   document.getElementById("config-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     cfgFeedback.className = "cfg-feedback cfg-ok";
-    cfgFeedback.textContent = "Mise à jour...";
+    cfgFeedback.textContent = "Initialisation Gemini API (embeddings + graphe)...";
     cfgFeedback.classList.remove("hidden");
     try {
       await apiJson("/api/config", {
         method: "POST",
         body: JSON.stringify({
-          llm_provider: document.getElementById("cfg-provider").value,
-          llm_model: document.getElementById("cfg-model").value.trim(),
-          api_key: document.getElementById("cfg-apikey").value.trim(),
-          ollama_base_url: document.getElementById("cfg-ollama-url").value.trim(),
-          embedding_provider: document.getElementById("cfg-embedding").value,
-          vector_store: document.getElementById("cfg-vstore").value,
+          gemini_api_key: document.getElementById("cfg-apikey").value.trim(),
+          gemini_model: document.getElementById("cfg-model").value,
+          gemini_embedding_model: document.getElementById("cfg-embedding").value,
           vector_top_k: Number(document.getElementById("cfg-topk").value),
           graph_max_hops: Number(document.getElementById("cfg-hops").value),
           rebuild_graph: document.getElementById("cfg-rebuild").checked,
@@ -317,7 +331,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       await refreshStatus();
       cfgFeedback.className = "cfg-feedback cfg-ok";
-      cfgFeedback.textContent = "Configuration appliquée.";
+      cfgFeedback.textContent = "Gemini API prêt !";
       setTimeout(closeCfg, 600);
     } catch (err) {
       cfgFeedback.className = "cfg-feedback cfg-err";

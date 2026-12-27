@@ -1,4 +1,4 @@
-"""Pipeline RAG Vectoriel Classique (FAISS / ChromaDB + Embeddings + LLM)."""
+"""Pipeline RAG Vectoriel Classique (FAISS + Embeddings Gemini + Génération Gemini)."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ class RAGResponse:
 
 
 class VectorRAG:
-    """Implémentation RAG vectoriel classique avec support FAISS, ChromaDB et fallback NumPy."""
+    """Implémentation RAG vectoriel classique avec FAISS et embeddings Google Gemini."""
 
     def __init__(
         self,
@@ -65,75 +65,32 @@ class VectorRAG:
         self.embedder = embedding_client
         self.chunks: list[Chunk] = []
         self.embeddings: np.ndarray | None = None
-        self.active_store: str = settings.vector_store
+        self.active_store: str = "faiss (IndexFlatIP / cosinus)"
         self._faiss_index: Any = None
-        self._chroma_collection: Any = None
 
     def index(self, chunks: list[Chunk]) -> dict[str, Any]:
-        """Vectorise les chunks et construit l'index vectoriel (FAISS ou ChromaDB)."""
+        """Vectorise les chunks via Gemini Embeddings et construit l'index FAISS."""
         t0 = time.perf_counter()
         self.chunks = chunks
         texts = [c.text for c in chunks]
         self.embeddings = self.embedder.fit_and_embed_documents(texts)
 
-        requested = self.settings.vector_store
-        if requested == "faiss":
-            try:
-                import faiss
+        try:
+            import faiss
 
-                dim = self.embeddings.shape[1]
-                index = faiss.IndexFlatIP(dim)  # Produit scalaire sur vecteurs L2-normalisés = similarité cosinus
-                index.add(self.embeddings)
-                self._faiss_index = index
-                self.active_store = "faiss (IndexFlatIP / cosinus)"
-            except ImportError:
-                warnings.warn(
-                    "faiss-cpu non installé : bascule automatique sur index cosinus NumPy exact.",
-                    RuntimeWarning,
-                    stacklevel=2,
-                )
-                self._faiss_index = None
-                self.active_store = "numpy-cosine (fallback faiss)"
-
-        elif requested == "chromadb":
-            try:
-                import chromadb
-
-                client = chromadb.EphemeralClient()
-                try:
-                    client.delete_collection("novatec_rag")
-                except Exception:
-                    pass
-                collection = client.create_collection(
-                    name="novatec_rag",
-                    metadata={"hnsw:space": "cosine"},
-                )
-                collection.add(
-                    ids=[c.chunk_id for c in chunks],
-                    documents=texts,
-                    embeddings=self.embeddings.tolist(),
-                    metadatas=[
-                        {
-                            "doc_id": c.doc_id,
-                            "source": c.source,
-                            "title": c.title,
-                            "section": c.section,
-                        }
-                        for c in chunks
-                    ],
-                )
-                self._chroma_collection = collection
-                self.active_store = "chromadb (HNSW / cosinus)"
-            except ImportError:
-                warnings.warn(
-                    "chromadb non installé : bascule automatique sur index cosinus NumPy exact.",
-                    RuntimeWarning,
-                    stacklevel=2,
-                )
-                self._chroma_collection = None
-                self.active_store = "numpy-cosine (fallback chromadb)"
-        else:
-            self.active_store = "numpy-cosine"
+            dim = self.embeddings.shape[1]
+            index = faiss.IndexFlatIP(dim)
+            index.add(self.embeddings)
+            self._faiss_index = index
+            self.active_store = "faiss (IndexFlatIP / cosinus)"
+        except ImportError:
+            warnings.warn(
+                "faiss-cpu non installé : bascule sur calcul cosinus NumPy exact.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            self._faiss_index = None
+            self.active_store = "numpy-cosine (fallback faiss)"
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
@@ -160,20 +117,6 @@ class VectorRAG:
                 if idx >= 0
             ]
 
-        if self._chroma_collection is not None:
-            res = self._chroma_collection.query(
-                query_embeddings=query_vec.tolist(),
-                n_results=k,
-            )
-            id_to_chunk = {c.chunk_id: c for c in self.chunks}
-            ids = res["ids"][0]
-            distances = res["distances"][0]
-            results: list[RetrievedChunk] = []
-            for cid, dist in zip(ids, distances):
-                results.append(RetrievedChunk(chunk=id_to_chunk[cid], score=float(1.0 - dist)))
-            return results
-
-        # Recherche exacte par similarité cosinus NumPy
         sims = (self.embeddings @ query_vec.T).squeeze(-1)
         top_indices = np.argsort(-sims)[:k]
         return [
@@ -182,7 +125,7 @@ class VectorRAG:
         ]
 
     def query(self, question: str, top_k: int | None = None) -> RAGResponse:
-        """Exécute un cycle complet Retrieval + Generation du RAG vectoriel."""
+        """Exécute un cycle complet Retrieval + Generation du RAG vectoriel via Gemini API."""
         t_start = time.perf_counter()
 
         t_ret = time.perf_counter()

@@ -1,4 +1,4 @@
-"""Script principal du benchmark comparatif RAG Vectoriel vs GraphRAG sur le corpus NOVATEC."""
+"""Script principal du benchmark comparatif RAG Vectoriel vs GraphRAG (Google Gemini API)."""
 
 from __future__ import annotations
 
@@ -25,32 +25,15 @@ from src.vector_rag import VectorRAG
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Exécute le benchmark complet RAG Vectoriel vs GraphRAG sur le corpus NOVATEC."
+        description="Exécute le benchmark complet RAG Vectoriel vs GraphRAG via Google Gemini API."
     )
-    parser.add_argument(
-        "--provider",
-        choices=["gemini", "openai", "groq", "ollama", "local_extractive"],
-        default=None,
-        help="Surcharge LLM_PROVIDER du fichier .env",
-    )
-    parser.add_argument("--model", default=None, help="Surcharge LLM_MODEL du fichier .env")
-    parser.add_argument(
-        "--embedding",
-        choices=["local", "tfidf", "gemini", "openai", "ollama"],
-        default=None,
-        help="Surcharge EMBEDDING_PROVIDER du fichier .env",
-    )
-    parser.add_argument(
-        "--vector-store",
-        choices=["faiss", "chromadb"],
-        default=None,
-        help="Base vectorielle à utiliser (faiss ou chromadb)",
-    )
+    parser.add_argument("--model", default=None, help="Modèle Gemini (défaut : gemini-helium)")
+    parser.add_argument("--embedding-model", default=None, help="Modèle embeddings (défaut : gemini-embedding-001)")
     parser.add_argument("--top-k", type=int, default=None, help="Nombre de chunks pour le RAG vectoriel")
     parser.add_argument(
         "--rebuild-graph",
         action="store_true",
-        help="Force la reconstruction du graphe de connaissances sans utiliser le cache",
+        help="Force la reconstruction du graphe de connaissances via Gemini API",
     )
     return parser.parse_args()
 
@@ -60,33 +43,28 @@ def main() -> None:
     console = Console()
 
     settings = Settings.from_env(
-        llm_provider=args.provider,
-        llm_model=args.model,
-        embedding_provider=args.embedding,
-        vector_store=args.vector_store,
+        gemini_model=args.model,
+        gemini_embedding_model=args.embedding_model,
         vector_top_k=args.top_k,
     )
 
     console.print(
         Panel.fit(
-            f"[bold cyan]Benchmark RAG Vectoriel vs GraphRAG — Corpus NOVATEC[/bold cyan]\n"
-            f"LLM: [green]{settings.llm_provider}[/green] ({settings.llm_model}) | "
-            f"Embeddings: [yellow]{settings.embedding_provider}[/yellow] | "
-            f"Vector Store: [magenta]{settings.vector_store}[/magenta] (top_k={settings.vector_top_k})",
+            f"[bold cyan]Benchmark RAG Vectoriel vs GraphRAG — NOVATEC (Google Gemini API)[/bold cyan]\n"
+            f"Modèle : [green]{settings.gemini_model}[/green] | "
+            f"Embeddings : [yellow]{settings.gemini_embedding_model}[/yellow] | "
+            f"FAISS top_k={settings.vector_top_k}",
             border_style="cyan",
         )
     )
 
-    # 1. Chargement et chunking
     documents = load_documents(settings.data_dir)
     chunks = chunk_documents(documents, chunk_size=settings.chunk_size, chunk_overlap=settings.chunk_overlap)
     console.print(f"📄 [bold]{len(documents)}[/bold] documents chargés → [bold]{len(chunks)}[/bold] chunks indexables.")
 
-    # 2. Initialisation des clients LLM & Embeddings
     llm_client = LLMClient(settings)
     emb_client = EmbeddingClient(settings)
 
-    # 3. Indexation RAG Vectoriel
     vector_rag = VectorRAG(settings, llm_client, emb_client)
     v_stats = vector_rag.index(chunks)
     console.print(
@@ -94,7 +72,6 @@ def main() -> None:
         f"{v_stats['embedding_backend']} | dim={v_stats['embedding_dim']} ({v_stats['index_ms']} ms)"
     )
 
-    # 4. Construction / Chargement GraphRAG
     graph_rag = GraphRAG(settings, llm_client, emb_client)
     g_stats = graph_rag.build_or_load(documents, chunks, force_rebuild=args.rebuild_graph)
     console.print(
@@ -103,12 +80,10 @@ def main() -> None:
         f"[{g_stats['extraction_mode']}] ({g_stats['build_ms']} ms)"
     )
 
-    # Export des visualisations du graphe
     png_path = graph_rag.export_png()
     html_path = graph_rag.export_html()
     console.print(f"🕸️  Visualisations du graphe exportées : [underline]{png_path}[/underline] & [underline]{html_path}[/underline]")
 
-    # 5. Exécution des 10 questions du benchmark
     questions = json.loads(settings.benchmark_path.read_text(encoding="utf-8"))
     judge = llm_client if settings.enable_llm_judge else None
     comparisons: list[QuestionComparison] = []
@@ -142,7 +117,6 @@ def main() -> None:
             f"ans=[green]{g_eval.answer_fact_recall*100:5.1f}%[/green]"
         )
 
-    # 6. Agrégation & tableau récapitulatif Rich
     summary = summarize_benchmark(comparisons)
     table = Table(title="\nRésumé comparatif par catégorie", show_lines=True)
     table.add_column("Catégorie", style="bold")
@@ -179,12 +153,11 @@ def main() -> None:
     )
     console.print(table)
 
-    # 7. Export JSON, Rapport Markdown & Graphiques PNG
     run_meta = {
         "num_documents": len(documents),
         "num_chunks": len(chunks),
-        "llm_provider": settings.llm_provider,
-        "llm_model": settings.llm_model,
+        "llm_provider": "gemini",
+        "llm_model": settings.gemini_model,
         "embedding_backend": emb_client.active_backend,
         "vector_store": vector_rag.active_store,
         "vector_top_k": settings.vector_top_k,

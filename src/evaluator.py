@@ -31,6 +31,16 @@ Barème :
 """
 
 
+JUDGE_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "score": {"type": "integer"},
+        "justification": {"type": "string"},
+    },
+    "required": ["score", "justification"],
+}
+
+
 def _norm(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text.lower())
     cleaned = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
@@ -113,7 +123,7 @@ def evaluate_response(
 
     judge_score: float | None = None
     judge_note: str | None = None
-    if judge_llm is not None and not judge_llm.is_offline_mode:
+    if judge_llm is not None:
         prompt = (
             f"QUESTION : {question_item['question']}\n\n"
             f"RÉPONSE DE RÉFÉRENCE : {question_item['reference_answer']}\n\n"
@@ -121,7 +131,12 @@ def evaluate_response(
             "Note cette réponse de 1 à 5 en JSON."
         )
         try:
-            raw = judge_llm.generate(JUDGE_SYSTEM_PROMPT, prompt, json_mode=True, temperature=0.0)
+            raw = judge_llm.generate(
+                JUDGE_SYSTEM_PROMPT,
+                prompt,
+                json_mode=True,
+                json_schema=JUDGE_JSON_SCHEMA,
+            )
             parsed = LLMClient.parse_json_response(raw)
             judge_score = float(parsed.get("score", 0))
             judge_note = str(parsed.get("justification", ""))

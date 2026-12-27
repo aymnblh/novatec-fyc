@@ -1,4 +1,4 @@
-"""Interface CLI interactive pour comparer RAG Vectoriel et GraphRAG côte à côte sur NOVATEC."""
+"""Interface CLI interactive pour comparer RAG Vectoriel et GraphRAG côte à côte (Google Gemini API)."""
 
 from __future__ import annotations
 
@@ -50,34 +50,14 @@ def render_comparison(console: Console, v_resp: RAGResponse, g_resp: RAGResponse
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Comparateur interactif RAG Vectoriel vs GraphRAG — Corpus NOVATEC."
+        description="Comparateur interactif RAG Vectoriel vs GraphRAG (Google Gemini API) — Corpus NOVATEC."
     )
     parser.add_argument("--question", "-q", type=str, default=None, help="Poser une question unique puis quitter")
-    parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Lance la démonstration phare sur la chaîne causale du retard du Projet Alpha",
-    )
-    parser.add_argument(
-        "--provider",
-        choices=["gemini", "openai", "groq", "ollama", "local_extractive"],
-        default=None,
-        help="Surcharge LLM_PROVIDER du fichier .env",
-    )
-    parser.add_argument("--model", default=None, help="Surcharge LLM_MODEL du fichier .env")
-    parser.add_argument(
-        "--embedding",
-        choices=["local", "tfidf", "gemini", "openai", "ollama"],
-        default=None,
-        help="Surcharge EMBEDDING_PROVIDER du fichier .env",
-    )
-    parser.add_argument(
-        "--vector-store",
-        choices=["faiss", "chromadb"],
-        default=None,
-        help="Base vectorielle à utiliser (faiss ou chromadb)",
-    )
-    parser.add_argument("--rebuild-graph", action="store_true", help="Reconstruit le graphe de connaissances")
+    parser.add_argument("--demo", action="store_true", help="Lance la question phare sur le report du Projet Alpha")
+    parser.add_argument("--model", default=None, help="Modèle Gemini (défaut : gemini-helium)")
+    parser.add_argument("--embedding-model", default=None, help="Modèle embeddings (défaut : gemini-embedding-001)")
+    parser.add_argument("--top-k", type=int, default=None, help="Nombre de chunks pour le RAG vectoriel")
+    parser.add_argument("--rebuild-graph", action="store_true", help="Reconstruit le graphe via Gemini API")
     return parser.parse_args()
 
 
@@ -85,18 +65,17 @@ def main() -> None:
     args = parse_args()
     console = Console()
     settings = Settings.from_env(
-        llm_provider=args.provider,
-        llm_model=args.model,
-        embedding_provider=args.embedding,
-        vector_store=args.vector_store,
+        gemini_model=args.model,
+        gemini_embedding_model=args.embedding_model,
+        vector_top_k=args.top_k,
     )
 
     console.print(
         Panel.fit(
-            f"[bold cyan]Comparateur RAG Vectoriel vs GraphRAG — Cas NOVATEC[/bold cyan]\n"
-            f"LLM: [green]{settings.llm_provider}[/green] ({settings.llm_model}) | "
-            f"Embeddings: [yellow]{settings.embedding_provider}[/yellow] | "
-            f"Store: [magenta]{settings.vector_store}[/magenta]",
+            f"[bold cyan]Comparateur RAG Vectoriel vs GraphRAG — NOVATEC (Gemini API)[/bold cyan]\n"
+            f"Modèle : [green]{settings.gemini_model}[/green] | "
+            f"Embeddings : [yellow]{settings.gemini_embedding_model}[/yellow] | "
+            f"FAISS top_k={settings.vector_top_k}",
             border_style="cyan",
         )
     )
@@ -128,7 +107,6 @@ def main() -> None:
         render_comparison(console, v_resp, g_resp)
         return
 
-    # Mode interactif REPL
     console.print(
         "[dim]Tapez votre question sur NOVATEC (ou 'demo' pour la question phare, 'quit' pour quitter).[/dim]\n"
     )

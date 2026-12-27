@@ -38,6 +38,40 @@ Consignes critiques :
 - Utilise des noms canoniques cohérents (ex. "Projet Alpha", "E-Drive 400", "Pièces X47", "Beta Mécanique", "Four F-2", "Cellule d'assemblage A3", "Équipe Qualité", "Report au 6 octobre 2026", "Four interne F-1").
 """
 
+EXTRACTION_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "entities": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "type": {"type": "string"},
+                    "description": {"type": "string"},
+                },
+                "required": ["name", "type", "description"],
+            },
+        },
+        "relations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "source": {"type": "string"},
+                    "target": {"type": "string"},
+                    "relation": {"type": "string"},
+                    "description": {"type": "string"},
+                    "weight": {"type": "number"},
+                },
+                "required": ["source", "target", "relation", "description"],
+            },
+        },
+    },
+    "required": ["entities", "relations"],
+}
+
+
 COMMUNITY_SUMMARY_SYSTEM_PROMPT = """Tu es un architecte GraphRAG chargé de rédiger un résumé synthétique d'une communauté d'entités dans un graphe de connaissances d'entreprise.
 Résume en 3 à 5 phrases claires en français : les acteurs/composants principaux de la communauté, leurs relations clés, les causalités/risques et les chiffres ou dates marquants.
 Ne rajoute aucun fait absent des triplets fournis.
@@ -174,15 +208,12 @@ class GraphRAG:
         for c in chunks:
             self.chunks_by_source[c.source].append(c)
 
-        desired_mode = "offline_rule_based" if self.llm.is_offline_mode else f"llm:{self.llm.provider}:{self.llm.model}"
+        desired_mode = f"gemini:{self.llm.model}"
 
         if not force_rebuild and self.cache_path.exists():
             try:
                 loaded_mode = self._load_graph_json(self.cache_path)
-                # Recharge le cache s'il correspond au mode (ou si un graphe LLM existe déjà)
-                if loaded_mode == desired_mode or (
-                    loaded_mode.startswith("llm:") and not self.llm.is_offline_mode
-                ):
+                if loaded_mode == desired_mode or loaded_mode.startswith("gemini:"):
                     self.extraction_mode = f"{loaded_mode} (cache)"
                     self._build_entity_index()
                     elapsed_ms = (time.perf_counter() - t0) * 1000.0
@@ -191,12 +222,8 @@ class GraphRAG:
                 pass
 
         self.graph = nx.DiGraph()
-        if self.llm.is_offline_mode:
-            self._extract_graph_offline(documents, chunks)
-            self.extraction_mode = desired_mode
-        else:
-            self._extract_graph_with_llm(documents, chunks)
-            self.extraction_mode = desired_mode
+        self._extract_graph_with_llm(documents, chunks)
+        self.extraction_mode = desired_mode
 
         self._detect_communities()
         self._summarize_communities()
@@ -293,10 +320,15 @@ class GraphRAG:
                 "Extrais les entités et relations factuelles en JSON."
             )
             try:
-                raw = self.llm.generate(EXTRACTION_SYSTEM_PROMPT, prompt, json_mode=True, temperature=0.0)
+                raw = self.llm.generate(
+                    EXTRACTION_SYSTEM_PROMPT,
+                    prompt,
+                    json_mode=True,
+                    json_schema=EXTRACTION_JSON_SCHEMA,
+                )
                 parsed = LLMClient.parse_json_response(raw)
             except Exception:
-                # Repli ciblé sur l'extracteur local pour ce document uniquement si JSON malformé
+                # Repli de sécurité sur l'extracteur syntaxique pour ce document uniquement si le JSON échoue
                 self._extract_single_document_offline(doc, self.chunks_by_source.get(doc.source, []))
                 continue
 
@@ -481,12 +513,10 @@ class GraphRAG:
                 f"{m} ({self.graph.nodes[m].get('type', 'ENTITE')})" for m in members
             )
 
-            if self.llm.is_offline_mode or not triples:
-                top_facts = "\n".join(triples[:8]) if triples else f"Entités isolées : {member_list}"
+            if not triples:
                 self.community_summaries[cid] = (
                     f"[Communauté {cid} | {len(members)} entités | Sources: {', '.join(sorted(sources))}]\n"
-                    f"Entités clés : {member_list}\n"
-                    f"Relations majeures :\n{top_facts}"
+                    f"Entités clés : {member_list}"
                 )
             else:
                 prompt = (

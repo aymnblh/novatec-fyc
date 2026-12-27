@@ -1,25 +1,19 @@
+# Google Gemini API (SDK officiel)
+google-genai>=2.33.0
+
 # Core & Data Science
 python-dotenv>=1.0.0
 numpy>=1.24.0
-scikit-learn>=1.3.0
-requests>=2.31.0
 rich>=13.7.0
 
-# Vector RAG (FAISS + ChromaDB optionnel + Embeddings multilingues locaux)
+# RAG Vectoriel (FAISS)
 faiss-cpu>=1.8.0
-chromadb>=0.5.0
-sentence-transformers>=3.0.0
 
-# GraphRAG (Graphe de connaissances, communautés, visualisation)
+# GraphRAG (NetworkX + visualisations)
 networkx>=3.2.1
-pyvis>=0.3.2
 matplotlib>=3.8.0
+pyvis>=0.3.2
 
-# Interface Web (Chatbots RAG & GraphRAG)
+# Interface Web côte à côte
 fastapi>=0.115.0
 uvicorn>=0.32.0
-
-# Fournisseurs LLM cloud (optionnels selon .env)
-google-genai>=1.0.0
-openai>=1.40.0
-groq>=0.11.0
