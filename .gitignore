@@ -1,0 +1,16 @@
+# Environnement virtuel & caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Secrets
+.env
+
+# Données générées / index locaux
+outputs/chroma_db/
+*.faiss
+lib/
+.DS_Store
+Thumbs.db

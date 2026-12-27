@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVATEC — RAG Vectoriel vs GraphRAG</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- En-tête minimaliste (sans onglets) -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>NOVATEC — RAG Vectoriel vs GraphRAG</h1>
+      <span class="subtitle">Projet Alpha (E-Drive 400) · Comparaison en direct</span>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="status-text" class="status-text">Chargement...</span>
+      <button id="clear-all-btn" class="btn-secondary" type="button">Effacer</button>
+      <button id="open-config-btn" class="btn-secondary" type="button">Configurer</button>
+    </div>
+  </header>
+
+  <!-- Barre commune : envoyer la même question aux deux chatbots en un clic -->
+  <section class="prompt-strip">
+    <form id="compare-form" class="compare-form">
+      <input
+        id="compare-input"
+        type="text"
+        placeholder="Poser la même question aux deux chatbots en même temps (ex. Pourquoi le lancement de l'E-Drive 400 est-il reporté au 6 octobre ?)..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn-dark">Envoyer aux deux</button>
+    </form>
+
+    <div id="quick-presets" class="preset-chips"></div>
+  </section>
+
+  <!-- Deux chatbots strictement côte à côte -->
+  <main class="split-layout">
+    <!-- COLONNE GAUCHE : CHATBOT RAG VECTORIEL -->
+    <section class="chat-card">
+      <div class="chat-head head-rag">
+        <div>
+          <h2>Chatbot RAG Vectoriel</h2>
+          <span id="rag-meta" class="meta-line">FAISS · top_k=4</span>
+        </div>
+        <span id="rag-stat" class="stat-pill">Prêt</span>
+      </div>
+
+      <div id="rag-messages" class="messages">
+        <div class="empty-hint">
+          Recherche vectorielle par similarité cosinus sur les chunks NOVATEC.
+          Posez une question ci-dessus (pour les deux) ou directement ci-dessous.
+        </div>
+      </div>
+
+      <form id="rag-form" class="chat-input-bar">
+        <input
+          id="rag-input"
+          type="text"
+          placeholder="Message uniquement pour RAG Vectoriel..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-rag">Envoyer</button>
+      </form>
+    </section>
+
+    <!-- COLONNE DROITE : CHATBOT GRAPHRAG -->
+    <section class="chat-card">
+      <div class="chat-head head-graph">
+        <div>
+          <h2>Chatbot GraphRAG</h2>
+          <span id="graph-meta" class="meta-line">Graphe de connaissances + Communautés</span>
+        </div>
+        <span id="graph-stat" class="stat-pill">Prêt</span>
+      </div>
+
+      <div id="graph-messages" class="messages">
+        <div class="empty-hint">
+          Parcourt le graphe d'entités et de relations multi-sauts (et résumés de communautés) à travers les documents NOVATEC.
+        </div>
+      </div>
+
+      <form id="graph-form" class="chat-input-bar">
+        <input
+          id="graph-input"
+          type="text"
+          placeholder="Message uniquement pour GraphRAG..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-graph">Envoyer</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modale de configuration simple -->
+  <div id="config-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Configuration</h3>
+        <button id="close-config-btn" class="btn-close" type="button">✕</button>
+      </div>
+      <form id="config-form" class="config-form">
+        <label>
+          Fournisseur LLM
+          <select id="cfg-provider">
+            <option value="local_extractive">local_extractive (Hors-ligne, sans clé)</option>
+            <option value="ollama">Ollama (local)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </label>
+
+        <label>
+          Modèle LLM (vide = défaut)
+          <input id="cfg-model" type="text" placeholder="ex. gemini-2.5-flash, llama3.2, gpt-4o-mini" />
+        </label>
+
+        <label id="cfg-apikey-row">
+          Clé API (mémoire de session uniquement)
+          <input id="cfg-apikey" type="password" placeholder="Clé API si non présente dans .env" autocomplete="off" />
+        </label>
+
+        <label id="cfg-ollama-row" class="hidden">
+          URL Ollama
+          <input id="cfg-ollama-url" type="text" value="http://localhost:11434" />
+        </label>
+
+        <div class="row-2">
+          <label>
+            Base vectorielle
+            <select id="cfg-vstore">
+              <option value="faiss">FAISS</option>
+              <option value="chromadb">ChromaDB</option>
+            </select>
+          </label>
+          <label>
+            Embeddings
+            <select id="cfg-embedding">
+              <option value="tfidf">TF-IDF local</option>
+              <option value="local">Sentence-Transformers</option>
+              <option value="gemini">Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="ollama">Ollama</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row-2">
+          <label>
+            RAG top_k
+            <input id="cfg-topk" type="number" min="1" max="12" value="4" />
+          </label>
+          <label>
+            GraphRAG max_hops
+            <input id="cfg-hops" type="number" min="1" max="6" value="4" />
+          </label>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-rebuild" />
+          Reconstruire le graphe avec ce LLM
+        </label>
+
+        <div id="cfg-feedback" class="cfg-feedback hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-config-btn" class="btn-secondary">Annuler</button>
+          <button type="submit" class="btn-dark">Appliquer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale de lecture d'un document source NOVATEC -->
+  <div id="doc-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="doc-modal-title">Document</h3>
+          <div id="doc-modal-source" class="meta-line"></div>
+        </div>
+        <button id="close-doc-btn" class="btn-close" type="button">✕</button>
+      </div>
+      <pre id="doc-modal-body" class="doc-viewer"></pre>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,190 @@
+[
+  {
+    "id": "Q1",
+    "category": "factuelle_1hop",
+    "label": "Factuelle directe (1-hop)",
+    "question": "Quel est le budget alloué au Projet Alpha, qui en est la chef de projet et quel est le client pilote de l'E-Drive 400 ?",
+    "expected_facts": [
+      "4,2 M€",
+      "Claire Moreau",
+      "VoltMobil Utilitaires"
+    ],
+    "expected_sources": [
+      "01_fiche_projet_alpha.md"
+    ],
+    "reference_answer": "Le Projet Alpha dispose d'un budget total de 4,2 M€, est dirigé par Claire Moreau (Direction Programmes) et le client pilote de l'E-Drive 400 est VoltMobil Utilitaires."
+  },
+  {
+    "id": "Q2",
+    "category": "factuelle_1hop",
+    "label": "Factuelle directe (1-hop)",
+    "question": "Quelle est la durée incompressible des essais d'homologation réalisés par l'équipe Qualité et quelles normes doivent être validées ?",
+    "expected_facts": [
+      "21 jours",
+      "300 heures",
+      "ISO 26262",
+      "UNECE R100"
+    ],
+    "expected_sources": [
+      "11_procedure_homologation_qualite.md"
+    ],
+    "reference_answer": "La durée minimale incompressible d'homologation par l'équipe Qualité est de 21 jours calendaires (incluant 300 heures d'essais d'endurance thermique), afin de délivrer les certifications ISO 26262 et UNECE R100."
+  },
+  {
+    "id": "Q3",
+    "category": "factuelle_1hop",
+    "label": "Factuelle directe (1-hop)",
+    "question": "Quel est le taux de livraison à l'heure d'ElectroVolt Systems au premier semestre 2026 et les onduleurs INV-90 sont-ils en retard ?",
+    "expected_facts": [
+      "98,5 %",
+      "INV-90",
+      "aucun retard"
+    ],
+    "expected_sources": [
+      "08_rapport_fournisseur_electrovolt.md"
+    ],
+    "reference_answer": "ElectroVolt Systems affiche un taux de livraison à l'heure (OTD) de 98,5 % au S1 2026. Les 650 onduleurs SiC INV-90 ont été livrés avec 5 jours d'avance et ne présentent aucun retard."
+  },
+  {
+    "id": "Q4",
+    "category": "multihop_causal",
+    "label": "Multi-sauts (Chaîne causale complète)",
+    "question": "Pourquoi le lancement de l'E-Drive 400 (Projet Alpha) est-il reporté au 6 octobre 2026 ? Retracez toute la chaîne causale depuis l'incident technique d'origine jusqu'à la décision finale.",
+    "expected_facts": [
+      "four F-2",
+      "Beta Mécanique",
+      "pièces X47",
+      "cellule d'assemblage A3",
+      "équipe Qualité",
+      "6 octobre 2026"
+    ],
+    "expected_sources": [
+      "01_fiche_projet_alpha.md",
+      "02_commande_fournisseur_BM2026.md",
+      "03_rapport_incident_four_F2.md",
+      "04_cr_reunion_production_s33.md",
+      "05_cr_comite_pilotage_qualite.md"
+    ],
+    "reference_answer": "Le report au 6 octobre 2026 provient d'une chaîne causale en 5 étapes : (1) le Projet Alpha (E-Drive 400) dépend des pièces X47 ; (2) ces pièces X47 sont fournies en mono-source par Beta Mécanique ; (3) la panne du four F-2 chez Beta Mécanique (résistances molybdène + carte PID) a bloqué le traitement thermique et repoussé la livraison des pièces X47 du 10 au 28 août ; (4) cette rupture a arrêté la cellule d'assemblage A3 pendant 14 jours ouvrés, décalant la sortie d'atelier au 14 septembre ; (5) l'équipe Qualité devant réaliser 21 jours incompressibles d'essais (300h thermique, ISO 26262 / UNECE R100), le lancement commercial a dû être reporté du 15 septembre au 6 octobre 2026."
+  },
+  {
+    "id": "Q5",
+    "category": "multihop_causal",
+    "label": "Multi-sauts (Cause racine équipement)",
+    "question": "Quel équipement précis, chez quelle entreprise, est à l'origine de l'arrêt partiel de la cellule d'assemblage A3 en août 2026 ?",
+    "expected_facts": [
+      "four F-2",
+      "Beta Mécanique",
+      "pièces X47",
+      "cellule d'assemblage A3"
+    ],
+    "expected_sources": [
+      "02_commande_fournisseur_BM2026.md",
+      "03_rapport_incident_four_F2.md",
+      "04_cr_reunion_production_s33.md"
+    ],
+    "reference_answer": "C'est la panne du four F-2 (four de traitement thermique sous vide) chez le sous-traitant Beta Mécanique qui a retardé la livraison des pièces X47 et provoqué l'arrêt partiel forcé de la cellule d'assemblage A3."
+  },
+  {
+    "id": "Q6",
+    "category": "multihop_causal",
+    "label": "Multi-sauts (Piège sémantique F-1 vs F-2)",
+    "question": "Le retard du lancement de l'E-Drive 400 est-il causé par un problème d'équipement interne à l'usine NOVATEC (comme le four F-1 ou la cellule A3) ou par un fournisseur externe ?",
+    "expected_facts": [
+      "four F-1",
+      "four F-2",
+      "Beta Mécanique",
+      "sous-traitant",
+      "100 %"
+    ],
+    "expected_sources": [
+      "03_rapport_incident_four_F2.md",
+      "09_rapport_maintenance_atelier_2026.md",
+      "02_commande_fournisseur_BM2026.md"
+    ],
+    "reference_answer": "Le retard est causé par un fournisseur externe (Beta Mécanique) suite à la panne de son four de traitement thermique F-2. Côté NOVATEC, aucune panne interne n'est en cause : la cellule A3 avait une disponibilité technique de 100 % et le four interne F-1 a simplement eu une maintenance préventive planifiée en juin sans impact."
+  },
+  {
+    "id": "Q7",
+    "category": "multihop_causal",
+    "label": "Multi-sauts (Impact financier et client)",
+    "question": "Quelles sont les conséquences financières du problème survenu chez Beta Mécanique pour NOVATEC, et la pénalité avec VoltMobil Utilitaires sera-t-elle déclenchée ?",
+    "expected_facts": [
+      "36 500 €",
+      "18 000 €",
+      "7 500 €",
+      "45 000 €",
+      "6 octobre 2026",
+      "évite"
+    ],
+    "expected_sources": [
+      "03_rapport_incident_four_F2.md",
+      "05_cr_comite_pilotage_qualite.md",
+      "12_note_direction_financiere_q3.md"
+    ],
+    "reference_answer": "La panne du four F-2 chez Beta Mécanique entraîne en cascade 36 500 € de surcoûts directs pour NOVATEC (18 000 € d'heures supplémentaires sur A3, 7 500 € de mobilisation week-end Qualité, 11 000 € d'immobilisation nette). Toutefois, le lancement étant maintenu au 6 octobre 2026 (avant la date limite du 15 octobre), la pénalité de 45 000 € envers VoltMobil Utilitaires est évitée."
+  },
+  {
+    "id": "Q8",
+    "category": "multihop_causal",
+    "label": "Multi-sauts (Fournisseur & Remédiation)",
+    "question": "Quel lien existe-t-il entre l'arrêt du four F-2, le succès du Projet Gamma et la recommandation d'intégrer Précision Rhône en 2027 ?",
+    "expected_facts": [
+      "Beta Mécanique",
+      "mono-source",
+      "Projet Gamma",
+      "double-sourcing",
+      "Précision Rhône",
+      "pièces X47"
+    ],
+    "expected_sources": [
+      "03_rapport_incident_four_F2.md",
+      "07_fiche_projet_gamma_edrive200.md",
+      "10_note_logistique_approvisionnements.md"
+    ],
+    "reference_answer": "La panne du four F-2 chez Beta Mécanique a révélé la vulnérabilité critique du mono-sourcing sur les pièces X47. À l'inverse, le Projet Gamma (E-Drive 200) a été livré sans retard grâce au double-sourcing (Alpha Fonderie et Fonderie Alpine). NOVATEC recommande donc de répliquer ce modèle en qualifiant Précision Rhône comme second fournisseur de pièces X47 en 2027."
+  },
+  {
+    "id": "Q9",
+    "category": "globale_synthese",
+    "label": "Globale / Synthèse transversale",
+    "question": "Faites une synthèse globale des principaux risques opérationnels, fournisseurs et financiers identifiés chez NOVATEC en 2026 ainsi que du plan d'action envisagé pour 2027.",
+    "expected_facts": [
+      "Beta Mécanique",
+      "SiliciumTech",
+      "ElectroVolt Systems",
+      "Précision Rhône",
+      "36 500 €",
+      "stock"
+    ],
+    "expected_sources": [
+      "08_rapport_fournisseur_electrovolt.md",
+      "10_note_logistique_approvisionnements.md",
+      "12_note_direction_financiere_q3.md"
+    ],
+    "reference_answer": "NOVATEC fait face à trois grands risques fournisseurs : la dépendance mono-source critique envers Beta Mécanique (pièces X47, panne four F-2 ayant généré 36 500 € de surcoûts et 3 semaines de retard sur le Projet Alpha), les longs délais d'approvisionnement de SiliciumTech (16 semaines pour les capteurs Hall-H8) et la hausse tarifaire de +6 % annoncée pour 2027 par ElectroVolt Systems (onduleurs INV-90). Le plan d'action 2027 inclut la qualification de Précision Rhône (65 000 €) pour un double-sourcing 70/30 des pièces X47, la constitution d'un stock tampon de 3 semaines et une renégociation tarifaire avec ElectroVolt."
+  },
+  {
+    "id": "Q10",
+    "category": "globale_synthese",
+    "label": "Globale / Cartographie organisationnelle",
+    "question": "Comment s'articulent les projets (Alpha et Gamma), les cellules d'assemblage (A1, A2, A3), les fournisseurs clés et les équipes internes de NOVATEC ?",
+    "expected_facts": [
+      "E-Drive 400",
+      "E-Drive 200",
+      "cellule d'assemblage A1",
+      "cellule d'assemblage A3",
+      "Beta Mécanique",
+      "Alpha Fonderie",
+      "ElectroVolt Systems",
+      "équipe Qualité"
+    ],
+    "expected_sources": [
+      "01_fiche_projet_alpha.md",
+      "06_presentation_entreprise_novatec.md",
+      "07_fiche_projet_gamma_edrive200.md",
+      "08_rapport_fournisseur_electrovolt.md"
+    ],
+    "reference_answer": "NOVATEC déploie sa gamme autour de deux programmes actifs en 2026 : le Projet Alpha (E-Drive 400, dirigé par Claire Moreau) assemblé sur la cellule A3 avec des pièces X47 (Beta Mécanique), des onduleurs INV-90 (ElectroVolt Systems) et des capteurs Hall-H8 (SiliciumTech) ; et le Projet Gamma (E-Drive 200 Gen2, dirigé par Thomas Giraud) produit sur la cellule A1 avec des carters Y12 (Alpha Fonderie / Fonderie Alpine). La cellule A2 gère le bobinage et l'électronique, la production est pilotée par Julien Roche et toutes les homologations sont validées par l'équipe Qualité de Sophie Laurent."
+  }
+]

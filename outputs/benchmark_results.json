@@ -1,0 +1,1152 @@
+{
+  "meta": {
+    "num_documents": 12,
+    "num_chunks": 64,
+    "llm_provider": "local_extractive",
+    "llm_model": "extractive-offline",
+    "embedding_backend": "tfidf-local",
+    "vector_store": "faiss (IndexFlatIP / cosinus)",
+    "vector_top_k": 4,
+    "num_nodes": 35,
+    "num_edges": 82,
+    "num_communities": 7,
+    "extraction_mode": "offline_rule_based",
+    "build_ms": 83.44
+  },
+  "summary": {
+    "overall": {
+      "count": 10,
+      "vector_rag": {
+        "context_fact_recall": 0.6433,
+        "answer_fact_recall": 0.6433,
+        "source_recall": 0.6367,
+        "avg_retrieval_ms": 1.41,
+        "avg_total_ms": 2.0
+      },
+      "graph_rag": {
+        "context_fact_recall": 0.9267,
+        "answer_fact_recall": 0.7358,
+        "source_recall": 0.8833,
+        "avg_retrieval_ms": 11.51,
+        "avg_total_ms": 14.34
+      }
+    },
+    "by_category": {
+      "factuelle_1hop": {
+        "count": 3,
+        "vector_rag": {
+          "context_fact_recall": 1.0,
+          "answer_fact_recall": 1.0,
+          "source_recall": 1.0,
+          "avg_retrieval_ms": 1.54,
+          "avg_total_ms": 2.42
+        },
+        "graph_rag": {
+          "context_fact_recall": 1.0,
+          "answer_fact_recall": 0.8889,
+          "source_recall": 1.0,
+          "avg_retrieval_ms": 10.83,
+          "avg_total_ms": 13.82
+        }
+      },
+      "multihop_causal": {
+        "count": 5,
+        "vector_rag": {
+          "context_fact_recall": 0.42,
+          "answer_fact_recall": 0.42,
+          "source_recall": 0.5067,
+          "avg_retrieval_ms": 1.38,
+          "avg_total_ms": 1.84
+        },
+        "graph_rag": {
+          "context_fact_recall": 0.8533,
+          "answer_fact_recall": 0.63,
+          "source_recall": 0.9333,
+          "avg_retrieval_ms": 9.32,
+          "avg_total_ms": 12.39
+        }
+      },
+      "globale_synthese": {
+        "count": 2,
+        "vector_rag": {
+          "context_fact_recall": 0.6666,
+          "answer_fact_recall": 0.6666,
+          "source_recall": 0.4166,
+          "avg_retrieval_ms": 1.32,
+          "avg_total_ms": 1.77
+        },
+        "graph_rag": {
+          "context_fact_recall": 1.0,
+          "answer_fact_recall": 0.7709,
+          "source_recall": 0.5834,
+          "avg_retrieval_ms": 18.02,
+          "avg_total_ms": 20.02
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "id": "Q1",
+      "category": "factuelle_1hop",
+      "label": "Factuelle directe (1-hop)",
+      "question": "Quel est le budget alloué au Projet Alpha, qui en est la chef de projet et quel est le client pilote de l'E-Drive 400 ?",
+      "expected_facts": [
+        "4,2 M€",
+        "Claire Moreau",
+        "VoltMobil Utilitaires"
+      ],
+      "expected_sources": [
+        "01_fiche_projet_alpha.md"
+      ],
+      "reference_answer": "Le Projet Alpha dispose d'un budget total de 4,2 M€, est dirigé par Claire Moreau (Direction Programmes) et le client pilote de l'E-Drive 400 est VoltMobil Utilitaires.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 1.0,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "4,2 M€",
+          "Claire Moreau",
+          "VoltMobil Utilitaires"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "4,2 M€",
+          "Claire Moreau",
+          "VoltMobil Utilitaires"
+        ],
+        "missing_facts_answer": [],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md"
+        ],
+        "retrieval_ms": 1.75,
+        "generation_ms": 1.61,
+        "total_ms": 3.4,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Fiche Projet — Projet Alpha (E-Drive 400) — 5. Budget alloué]\n- Le budget total du Projet Alpha s'élève à **4,2 M€** (dont 1,6 M€ d'outillage industriel et 0,9 M€ de qualification et essais).\n- [Fiche Projet — Projet Alpha (E-Drive 400) — 1. Objectif du projet]\n- Le **Projet Alpha** vise à industrialiser et lancer commercialement le nouveau système de propulsion électrique **E-Drive 400**, un groupe motopropulseur synchrone à aimants permanents de 150 kW destiné aux véhicules utilitaires légers électriques européens. Le client pilote engagé pour les premières livraisons de série est **VoltMobil Utilitaires**.\n- [Fiche Projet — Projet Alpha (E-Drive 400) — En-tête & Métadonnées]\n- **Référence** : `PROJ-2026-ALPHA`\n- **Entreprise** : NOVATEC SAS (Division Propulsion Électrique)\n- **Date de création** : 12 janvier 2026 (mise à jour : 15 juin 2026)\n- **Chef de projet** : Claire Moreau (Direction Programmes)\n- **Statut à date de rédaction** : En phase de pré-industrialisation\n- [Compte Rendu — Comité de Pilotage & Revue Qualité (Go/No-Go) — 4. Communication client]\n- Hélène Vidal informera formellement le client pilote **VoltMobil Utilitaires** dès le 3 septembre 2026 de la nouvelle date de lancement au **6 octobre 2026**, afin de préserver la relation contractuelle et d'éviter le déclenchement des pénalités prévues au-delà du 15 octobre.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 0.6667,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "4,2 M€",
+          "Claire Moreau",
+          "VoltMobil Utilitaires"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "Claire Moreau",
+          "VoltMobil Utilitaires"
+        ],
+        "missing_facts_answer": [
+          "4,2 M€"
+        ],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "04_cr_reunion_production_s33.md",
+          "02_commande_fournisseur_BM2026.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md"
+        ],
+        "retrieval_ms": 14.4,
+        "generation_ms": 3.8,
+        "total_ms": 18.22,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : Projet Alpha --[LIE_A]--> E-Drive 400\n  • Chaîne causale : Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026\n  • Chaîne causale : Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200\n  • Chaîne causale : Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma\n  • Chaîne causale : Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Alpha Fonderie\n\nÉléments factuels clés :\n- Projet Alpha --[LIE_A]--> E-Drive 400 : [Fiche Projet — Projet Alpha (E-Drive 400) — En-tête & Métadonnées] [01_fiche_projet_alpha.md]\n- E-Drive 400 --[REPORTE_A/LIE_A]--> Projet Alpha : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md, 06_presentation_entreprise_novatec.md, 08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026 : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md, 12_note_direction_financiere_q3.md]\n- Projet Alpha --[ASSOCIE_A/ASSEMBLE_SUR]--> Cellule d'assemblage A3 : Co-mentionné dans Fiche Projet — Projet Alpha (E-Drive 400) (2. Jalons prévisionnels initiaux) [01_fiche_projet_alpha.md]\n- Projet Alpha --[ASSOCIE_A/ASSEMBLE_SUR]--> Pièces X47 : Co-mentionné dans Fiche Projet — Projet Alpha (E-Drive 400) (3. Dépendances critiques de nomenclature (BOM)) [01_fiche_projet_alpha.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> NOVATEC : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026 : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md]\n- Projet Alpha --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité : Une fois assemblés, les ensembles E-Drive 400 sont transférés à l'**équipe Qualité** pour validation réglementaire avant libération commerciale. [01_fiche_projet_alpha.md]\n- Entités clés : Claire Moreau (PERSONNE), E-Drive 400 (PRODUIT), E-Drive 600 HD (PRODUIT), ElectroVolt Systems (FOURNISSEUR), Julien Roche (PERSONNE), Onduleurs INV-90 (COMPOSANT), Projet Alpha (PROJET), Report au 6 octobre 2026 (EVENEMENT), Surcoûts directs (36 500 €) (RISQUE), VoltMobil Utilitaires (CLIENT)\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md)\n- [Fiche Projet — Projet Alpha (E-Drive 400) — 1. Objectif du projet]\n- Le **Projet Alpha** vise à industrialiser et lancer commercialement le nouveau système de propulsion électrique **E-Drive 400**, un groupe motopropulseur synchrone à aimants permanents de 150 kW destiné aux véhicules utilitaires légers électriques européens. Le client pilote engagé pour les premières livraisons de série est **VoltMobil Utilitaires**.\n- [Fiche Projet — Projet Alpha (E-Drive 400) — 2. Jalons prévisionnels initiaux]",
+        "graph_paths": [
+          "Projet Alpha --[LIE_A]--> E-Drive 400",
+          "Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026",
+          "Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200",
+          "Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma",
+          "Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Alpha Fonderie",
+          "E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Alpha Fonderie",
+          "Report au 6 octobre 2026 --[REPORTE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q2",
+      "category": "factuelle_1hop",
+      "label": "Factuelle directe (1-hop)",
+      "question": "Quelle est la durée incompressible des essais d'homologation réalisés par l'équipe Qualité et quelles normes doivent être validées ?",
+      "expected_facts": [
+        "21 jours",
+        "300 heures",
+        "ISO 26262",
+        "UNECE R100"
+      ],
+      "expected_sources": [
+        "11_procedure_homologation_qualite.md"
+      ],
+      "reference_answer": "La durée minimale incompressible d'homologation par l'équipe Qualité est de 21 jours calendaires (incluant 300 heures d'essais d'endurance thermique), afin de délivrer les certifications ISO 26262 et UNECE R100.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 1.0,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "21 jours",
+          "300 heures",
+          "ISO 26262",
+          "UNECE R100"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "21 jours",
+          "300 heures",
+          "ISO 26262",
+          "UNECE R100"
+        ],
+        "missing_facts_answer": [],
+        "sources_found": [
+          "11_procedure_homologation_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "05_cr_comite_pilotage_qualite.md"
+        ],
+        "retrieval_ms": 1.37,
+        "generation_ms": 0.49,
+        "total_ms": 1.89,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Procédure Interne Qualité — Homologation des Systèmes E-Drive — 3. Délai incompressible]\n- La durée totale minimale de qualification par l'**équipe Qualité** est strictement incompressible à **21 jours calendaires** (3 semaines pleines) après la mise à disposition effective des prototypes par la production.\n- [Procédure Interne Qualité — Homologation des Systèmes E-Drive — 2. Séquence obligatoire de validation par l'équipe Qualité]\n- Dès réception d'un lot complet de pré-série en sortie de cellule d'assemblage, l'**équipe Qualité** exécute quatre phases séquentielles :\n- [Présentation Entreprise — NOVATEC SAS — 3. Qualité et conformité]\n- L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes **ISO 26262** et **UNECE R100**.\n- [Compte Rendu — Comité de Pilotage & Revue Qualité (Go/No-Go) — 2. Impact sur l'équipe Qualité et le plan de validation]\n- Sophie Laurent rappelle les contraintes réglementaires strictes appliquées par l'**équipe Qualité** avant toute autorisation de mise sur le marché :\n- Les **essais d'endurance thermique de 300 heures** en chambre climatique ne peuvent être ni raccourcis ni parallélisés au-delà des 2 bancs disponibles.\n- Les tests vibratoires, l'analyse électromagnétique CEM et la revue de conformité **ISO 26262 / UNECE R100** nécessitent une fenêtre incompressible de **21 jours calendaires** après réception des moteurs assemblés par la cellule A3.\n- L'**équipe Qualité** mobilisera deux ingénieurs d'essais supplémentaires les week-ends des 19-20 et 26-27 septembre pour limiter le glissement calendaire au strict minimum.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 1.0,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "21 jours",
+          "300 heures",
+          "ISO 26262",
+          "UNECE R100"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "21 jours",
+          "300 heures",
+          "ISO 26262",
+          "UNECE R100"
+        ],
+        "missing_facts_answer": [],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "02_commande_fournisseur_BM2026.md",
+          "04_cr_reunion_production_s33.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md",
+          "11_procedure_homologation_qualite.md"
+        ],
+        "retrieval_ms": 8.95,
+        "generation_ms": 2.65,
+        "total_ms": 11.6,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : Équipe Qualité --[VALIDE_PAR]--> Normes ISO 26262 / UNECE R100\n  • Chaîne causale : Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine\n  • Chaîne causale : Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Stratégie Double-Sourcing\n  • Chaîne causale : Équipe Qualité --[VALIDE_PAR]--> Cellule d'assemblage A3\n  • Chaîne causale : Équipe Qualité --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique\n\nÉléments factuels clés :\n- Beta Mécanique --[FOURNI_PAR]--> Pièces X47 : En raison des tolérances géométriques strictes (±0,005 mm) et du cycle de trempe sous vide à 860 °C requis par le cahier des charges, **Beta Mécanique** est à ce jour le **fournisseur unique** homologué par NOVATEC pour la production des ** [02_commande_fournisseur_BM2026.md, 10_note_logistique_approvisionnements.md]\n- Cellule d'assemblage A3 --[VALIDE_PAR]--> Équipe Qualité : Action 1 (Julien Roche)** : Transmettre immédiatement le nouveau planning de sortie de la **cellule d'assemblage A3** (14 septembre) à la Direction Qualité afin de réévaluer le créneau des essais d'endurance. [04_cr_reunion_production_s33.md]\n- Équipe Qualité --[VALIDE_PAR]--> Sophie Laurent : L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes ** [06_presentation_entreprise_novatec.md]\n- Équipe Qualité --[VALIDE_PAR]--> Normes ISO 26262 / UNECE R100 : L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes ** [06_presentation_entreprise_novatec.md]\n- Julien Roche --[VALIDE_PAR]--> Équipe Qualité : Action 1 (Julien Roche)** : Transmettre immédiatement le nouveau planning de sortie de la **cellule d'assemblage A3** (14 septembre) à la Direction Qualité afin de réévaluer le créneau des essais d'endurance. [04_cr_reunion_production_s33.md]\n- Sophie Laurent --[VALIDE_PAR]--> Équipe Qualité : Sophie Laurent rappelle les contraintes réglementaires strictes appliquées par l'**équipe Qualité** avant toute autorisation de mise sur le marché : [05_cr_comite_pilotage_qualite.md]\n- Sophie Laurent --[VALIDE_PAR]--> Normes ISO 26262 / UNECE R100 : L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes ** [06_presentation_entreprise_novatec.md]\n- Entités clés : Normes ISO 26262 / UNECE R100 (NORME), Sophie Laurent (PERSONNE), Équipe Qualité (EQUIPE)\n- Les **essais d'endurance thermique de 300 heures** en chambre climatique ne peuvent être ni raccourcis ni parallélisés au-delà des 2 bancs disponibles.\n- Les tests vibratoires, l'analyse électromagnétique CEM et la revue de conformité **ISO 26262 / UNECE R100** nécessitent une fenêtre incompressible de **21 jours calendaires** après réception des moteurs assemblés par la cellule A3.\n- L'**équipe Qualité** mobilisera deux ingénieurs d'essais supplémentaires les week-ends des 19-20 et 26-27 septembre pour limiter le glissement calendaire au strict minimum.\n- [Procédure Interne Qualité — Homologation des Systèmes E-Drive — 3. Délai incompressible]\n- La durée totale minimale de qualification par l'**équipe Qualité** est strictement incompressible à **21 jours calendaires** (3 semaines pleines) après la mise à disposition effective des prototypes par la production.\n- Campagne de tests et homologation par l'**équipe Qualité** : 25 août au 14 septembre 2026\n- **Mobilisation week-end de l'équipe Qualité** : astreintes ingénieurs essais sur les deux derniers week-ends de septembre estimées à **7 500 €**.\n- L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes **ISO 26262** et **UNECE R100**.\n- [Procédure Interne Qualité — Homologation des Systèmes E-Drive — 2. Séquence obligatoire de validation par l'équipe Qualité]\n- **Validation** : l'**équipe Qualité** a finalisé les essais réduits de non-régression en 10 jours ouvrés au mois d'avril 2026.",
+        "graph_paths": [
+          "Équipe Qualité --[VALIDE_PAR]--> Normes ISO 26262 / UNECE R100",
+          "Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine",
+          "Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Stratégie Double-Sourcing",
+          "Équipe Qualité --[VALIDE_PAR]--> Cellule d'assemblage A3",
+          "Équipe Qualité --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique",
+          "Équipe Qualité --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[IMPACTE_FINANCIEREMENT]--> Surcoûts directs (36 500 €)",
+          "Équipe Qualité --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2",
+          "Normes ISO 26262 / UNECE R100 --[VALIDE_PAR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine",
+          "Normes ISO 26262 / UNECE R100 --[VALIDE_PAR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Stratégie Double-Sourcing",
+          "Normes ISO 26262 / UNECE R100 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q3",
+      "category": "factuelle_1hop",
+      "label": "Factuelle directe (1-hop)",
+      "question": "Quel est le taux de livraison à l'heure d'ElectroVolt Systems au premier semestre 2026 et les onduleurs INV-90 sont-ils en retard ?",
+      "expected_facts": [
+        "98,5 %",
+        "INV-90",
+        "aucun retard"
+      ],
+      "expected_sources": [
+        "08_rapport_fournisseur_electrovolt.md"
+      ],
+      "reference_answer": "ElectroVolt Systems affiche un taux de livraison à l'heure (OTD) de 98,5 % au S1 2026. Les 650 onduleurs SiC INV-90 ont été livrés avec 5 jours d'avance et ne présentent aucun retard.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 1.0,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "98,5 %",
+          "INV-90",
+          "aucun retard"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "98,5 %",
+          "INV-90",
+          "aucun retard"
+        ],
+        "missing_facts_answer": [],
+        "sources_found": [
+          "08_rapport_fournisseur_electrovolt.md",
+          "12_note_direction_financiere_q3.md"
+        ],
+        "retrieval_ms": 1.5,
+        "generation_ms": 0.46,
+        "total_ms": 1.98,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Revue Fournisseur Semestrielle — ElectroVolt Systems — 2. Performance logistique et qualité (S1 2026)]\n- **Taux de livraison à l'heure (OTD)** : **98,5 %** (objectif NOVATEC : ≥ 97 %).\n- **Taux de non-conformité qualité** : 120 PPM (conforme aux exigences).\n- **Pré-série E-Drive 400** : l'intégralité du lot de 650 onduleurs **INV-90** a été réceptionnée avec 5 jours d'avance le 20 juillet 2026 et stockée en zone sécurisée ESD. **Aucun retard n'est à déplorer côté ElectroVolt Systems pour le lancement 2026.**\n- [Revue Fournisseur Semestrielle — ElectroVolt Systems — 1. Périmètre fourni]\n- **ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD.\n- [Note Direction Financière — Impact Budgétaire T3 2026 — 3. Perspectives de rentabilité 2026-2027]\n- La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Précision Rhône** (estimé à 65 000 €) devront être intégrés au budget 2027.\n- [Revue Fournisseur Semestrielle — ElectroVolt Systems — En-tête & Métadonnées]\n- **Référence** : `REV-FOURN-2026-EV`\n- **Date** : 22 juillet 2026\n- **Auteur** : Karim Benali (Responsable Achats Industriels, NOVATEC)\n- **Fournisseur évalué** : **ElectroVolt Systems** (Grenoble, France)",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 1.0,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "98,5 %",
+          "INV-90",
+          "aucun retard"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "98,5 %",
+          "INV-90",
+          "aucun retard"
+        ],
+        "missing_facts_answer": [],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "02_commande_fournisseur_BM2026.md",
+          "04_cr_reunion_production_s33.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md",
+          "09_rapport_maintenance_atelier_2026.md"
+        ],
+        "retrieval_ms": 9.14,
+        "generation_ms": 2.5,
+        "total_ms": 11.65,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : Onduleurs INV-90 --[FOURNI_PAR]--> ElectroVolt Systems\n  • Chaîne causale : Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026\n  • Chaîne causale : ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026\n  • Chaîne causale : Onduleurs INV-90 --[FOURNI_PAR]--> Précision Rhône | Précision Rhône --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[FOURNI_PAR]--> Fonderie Alpine\n  • Chaîne causale : Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique\n\nÉléments factuels clés :\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[LIE_A/FOURNI_PAR]--> Onduleurs INV-90 : Pré-série E-Drive 400** : l'intégralité du lot de 650 onduleurs **INV-90** a été réceptionnée avec 5 jours d'avance le 20 juillet 2026 et stockée en zone sécurisée ESD. [08_rapport_fournisseur_electrovolt.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[FOURNI_PAR]--> ElectroVolt Systems : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> NOVATEC : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- E-Drive 400 --[FOURNI_PAR]--> Précision Rhône : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Onduleurs INV-90 --[FOURNI_PAR]--> Précision Rhône : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- Entités clés : Claire Moreau (PERSONNE), E-Drive 400 (PRODUIT), E-Drive 600 HD (PRODUIT), ElectroVolt Systems (FOURNISSEUR), Julien Roche (PERSONNE), Onduleurs INV-90 (COMPOSANT), Projet Alpha (PROJET), Report au 6 octobre 2026 (EVENEMENT), Surcoûts directs (36 500 €) (RISQUE), VoltMobil Utilitaires (CLIENT)\n- [Revue Fournisseur Semestrielle — ElectroVolt Systems — 2. Performance logistique et qualité (S1 2026)]\n- **Taux de livraison à l'heure (OTD)** : **98,5 %** (objectif NOVATEC : ≥ 97 %).\n- **Pré-série E-Drive 400** : l'intégralité du lot de 650 onduleurs **INV-90** a été réceptionnée avec 5 jours d'avance le 20 juillet 2026 et stockée en zone sécurisée ESD. **Aucun retard n'est à déplorer côté ElectroVolt Systems pour le lancement 2026.**\n- 3. **Risque Modéré — ElectroVolt Systems (Onduleurs INV-90)** : Très bonne fiabilité logistique (98,5 %), mais exposition à l'inflation des semi-conducteurs SiC (+6 % annoncés pour 2027).\n- La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Précision Rhône** (estimé à 65 000 €) devront être intégrés au budget 2027.\n- **ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD.\n- Le contrat cadre signé avec le client pilote **VoltMobil Utilitaires** prévoit une pénalité de retard de **45 000 €** si la livraison du premier lot commercial intervient après le **15 octobre 2026**. En maintenant le lancement ferme au **6 octobre 2026**, NOVATEC conserve une marge de sécurité de 9 jours et **évite totalement cette pénalité**.",
+        "graph_paths": [
+          "Onduleurs INV-90 --[FOURNI_PAR]--> ElectroVolt Systems",
+          "Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026",
+          "ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026",
+          "Onduleurs INV-90 --[FOURNI_PAR]--> Précision Rhône | Précision Rhône --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[FOURNI_PAR]--> Fonderie Alpine",
+          "Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique",
+          "Onduleurs INV-90 --[FOURNI_PAR]--> Précision Rhône | Précision Rhône --[FOURNI_PAR]--> Stratégie Double-Sourcing",
+          "Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3",
+          "Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[IMPACTE_FINANCIEREMENT]--> Surcoûts directs (36 500 €)",
+          "Onduleurs INV-90 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2",
+          "ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q4",
+      "category": "multihop_causal",
+      "label": "Multi-sauts (Chaîne causale complète)",
+      "question": "Pourquoi le lancement de l'E-Drive 400 (Projet Alpha) est-il reporté au 6 octobre 2026 ? Retracez toute la chaîne causale depuis l'incident technique d'origine jusqu'à la décision finale.",
+      "expected_facts": [
+        "four F-2",
+        "Beta Mécanique",
+        "pièces X47",
+        "cellule d'assemblage A3",
+        "équipe Qualité",
+        "6 octobre 2026"
+      ],
+      "expected_sources": [
+        "01_fiche_projet_alpha.md",
+        "02_commande_fournisseur_BM2026.md",
+        "03_rapport_incident_four_F2.md",
+        "04_cr_reunion_production_s33.md",
+        "05_cr_comite_pilotage_qualite.md"
+      ],
+      "reference_answer": "Le report au 6 octobre 2026 provient d'une chaîne causale en 5 étapes : (1) le Projet Alpha (E-Drive 400) dépend des pièces X47 ; (2) ces pièces X47 sont fournies en mono-source par Beta Mécanique ; (3) la panne du four F-2 chez Beta Mécanique (résistances molybdène + carte PID) a bloqué le traitement thermique et repoussé la livraison des pièces X47 du 10 au 28 août ; (4) cette rupture a arrêté la cellule d'assemblage A3 pendant 14 jours ouvrés, décalant la sortie d'atelier au 14 septembre ; (5) l'équipe Qualité devant réaliser 21 jours incompressibles d'essais (300h thermique, ISO 26262 / UNECE R100), le lancement commercial a dû être reporté du 15 septembre au 6 octobre 2026.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.1667,
+        "answer_fact_recall": 0.1667,
+        "source_recall": 0.2,
+        "matched_facts_context": [
+          "6 octobre 2026"
+        ],
+        "missing_facts_context": [
+          "four F-2",
+          "Beta Mécanique",
+          "pièces X47",
+          "cellule d'assemblage A3",
+          "équipe Qualité"
+        ],
+        "matched_facts_answer": [
+          "6 octobre 2026"
+        ],
+        "missing_facts_answer": [
+          "four F-2",
+          "Beta Mécanique",
+          "pièces X47",
+          "cellule d'assemblage A3",
+          "équipe Qualité"
+        ],
+        "sources_found": [
+          "05_cr_comite_pilotage_qualite.md",
+          "12_note_direction_financiere_q3.md"
+        ],
+        "retrieval_ms": 1.38,
+        "generation_ms": 0.47,
+        "total_ms": 1.88,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Compte Rendu — Comité de Pilotage & Revue Qualité (Go/No-Go) — 3. Décision officielle du Comité de Pilotage]\n- Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 2026**.\n- [Note Direction Financière — Impact Budgétaire T3 2026 — 1. Analyse financière du report du Projet Alpha]\n- Le glissement du lancement de l'**E-Drive 400** au **6 octobre 2026** entraîne des impacts financiers directs mais maîtrisés sur le troisième trimestre :\n- [Note Direction Financière — Impact Budgétaire T3 2026 — 2. Risque de pénalités contractuelles client]\n- Le contrat cadre signé avec le client pilote **VoltMobil Utilitaires** prévoit une pénalité de retard de **45 000 €** si la livraison du premier lot commercial intervient après le **15 octobre 2026**. En maintenant le lancement ferme au **6 octobre 2026**, NOVATEC conserve une marge de sécurité de 9 jours et **évite totalement cette pénalité**.\n- [Compte Rendu — Comité de Pilotage & Revue Qualité (Go/No-Go) — 4. Communication client]\n- Hélène Vidal informera formellement le client pilote **VoltMobil Utilitaires** dès le 3 septembre 2026 de la nouvelle date de lancement au **6 octobre 2026**, afin de préserver la relation contractuelle et d'éviter le déclenchement des pénalités prévues au-delà du 15 octobre.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 0.6667,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "four F-2",
+          "Beta Mécanique",
+          "pièces X47",
+          "cellule d'assemblage A3",
+          "équipe Qualité",
+          "6 octobre 2026"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "pièces X47",
+          "cellule d'assemblage A3",
+          "équipe Qualité",
+          "6 octobre 2026"
+        ],
+        "missing_facts_answer": [
+          "four F-2",
+          "Beta Mécanique"
+        ],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "04_cr_reunion_production_s33.md",
+          "02_commande_fournisseur_BM2026.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md"
+        ],
+        "retrieval_ms": 10.66,
+        "generation_ms": 3.15,
+        "total_ms": 13.83,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : E-Drive 400 --[REPORTE_A]--> Projet Alpha\n  • Chaîne causale : E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026\n  • Chaîne causale : E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200\n  • Chaîne causale : E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma\n  • Chaîne causale : E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Alpha Fonderie\n\nÉléments factuels clés :\n- Projet Alpha --[LIE_A]--> E-Drive 400 : [Fiche Projet — Projet Alpha (E-Drive 400) — En-tête & Métadonnées] [01_fiche_projet_alpha.md]\n- E-Drive 400 --[REPORTE_A/LIE_A]--> Projet Alpha : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md, 06_presentation_entreprise_novatec.md, 08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026 : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md, 12_note_direction_financiere_q3.md]\n- Projet Alpha --[ASSOCIE_A/ASSEMBLE_SUR]--> Cellule d'assemblage A3 : Co-mentionné dans Fiche Projet — Projet Alpha (E-Drive 400) (2. Jalons prévisionnels initiaux) [01_fiche_projet_alpha.md]\n- Projet Alpha --[ASSOCIE_A/ASSEMBLE_SUR]--> Pièces X47 : Co-mentionné dans Fiche Projet — Projet Alpha (E-Drive 400) (3. Dépendances critiques de nomenclature (BOM)) [01_fiche_projet_alpha.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> NOVATEC : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026 : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md]\n- Projet Alpha --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité : Une fois assemblés, les ensembles E-Drive 400 sont transférés à l'**équipe Qualité** pour validation réglementaire avant libération commerciale. [01_fiche_projet_alpha.md]\n- Entités clés : Claire Moreau (PERSONNE), E-Drive 400 (PRODUIT), E-Drive 600 HD (PRODUIT), ElectroVolt Systems (FOURNISSEUR), Julien Roche (PERSONNE), Onduleurs INV-90 (COMPOSANT), Projet Alpha (PROJET), Report au 6 octobre 2026 (EVENEMENT), Surcoûts directs (36 500 €) (RISQUE), VoltMobil Utilitaires (CLIENT)\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md)\n- Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 2026**.\n- **E-Drive 400 (150 kW)** : nouvelle génération 800 V pour véhicules utilitaires légers électriques (en cours d'industrialisation via le **Projet Alpha**, lancement prévu en 2026).\n- Le glissement du lancement de l'**E-Drive 400** au **6 octobre 2026** entraîne des impacts financiers directs mais maîtrisés sur le troisième trimestre :",
+        "graph_paths": [
+          "E-Drive 400 --[REPORTE_A]--> Projet Alpha",
+          "E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Alpha Fonderie",
+          "Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026",
+          "Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200",
+          "Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma",
+          "Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Alpha Fonderie",
+          "Report au 6 octobre 2026 --[REPORTE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q5",
+      "category": "multihop_causal",
+      "label": "Multi-sauts (Cause racine équipement)",
+      "question": "Quel équipement précis, chez quelle entreprise, est à l'origine de l'arrêt partiel de la cellule d'assemblage A3 en août 2026 ?",
+      "expected_facts": [
+        "four F-2",
+        "Beta Mécanique",
+        "pièces X47",
+        "cellule d'assemblage A3"
+      ],
+      "expected_sources": [
+        "02_commande_fournisseur_BM2026.md",
+        "03_rapport_incident_four_F2.md",
+        "04_cr_reunion_production_s33.md"
+      ],
+      "reference_answer": "C'est la panne du four F-2 (four de traitement thermique sous vide) chez le sous-traitant Beta Mécanique qui a retardé la livraison des pièces X47 et provoqué l'arrêt partiel forcé de la cellule d'assemblage A3.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.5,
+        "answer_fact_recall": 0.5,
+        "source_recall": 0.3333,
+        "matched_facts_context": [
+          "pièces X47",
+          "cellule d'assemblage A3"
+        ],
+        "missing_facts_context": [
+          "four F-2",
+          "Beta Mécanique"
+        ],
+        "matched_facts_answer": [
+          "pièces X47",
+          "cellule d'assemblage A3"
+        ],
+        "missing_facts_answer": [
+          "four F-2",
+          "Beta Mécanique"
+        ],
+        "sources_found": [
+          "04_cr_reunion_production_s33.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "01_fiche_projet_alpha.md"
+        ],
+        "retrieval_ms": 1.31,
+        "generation_ms": 0.48,
+        "total_ms": 1.82,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Compte Rendu de Réunion — Production & Ordonnancement (Semaine 33) — 2. Conséquences sur la cellule d'assemblage A3]\n- L'absence des **pièces X47** paralyse directement la **cellule d'assemblage A3**, car l'arbre rotorique constitue la première étape de montage sur la ligne d'emmanchement haute précision :\n- **Arrêt partiel forcé de la cellule d'assemblage A3** du 11 août au 28 août 2026 (14 jours ouvrés d'inactivité sur le programme prioritaire).\n- **Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique.\n- **Replanification de l'assemblage** : le montage du lot de pré-série démarrera dès le lundi 31 août 2026 en horaire renforcé (2x8 avec heures supplémentaires validées).\n- [Compte Rendu — Comité de Pilotage & Revue Qualité (Go/No-Go) — 1. Constat sur le décalage de la cellule d'assemblage A3]\n- La Direction de Production confirme que les premiers ensembles de pré-série issus de la **cellule d'assemblage A3** ne seront livrés au laboratoire d'essais que le **14 septembre 2026** au lieu du 24 août 2026 initialement prévu. Ce retard industriel de 3 semaines rend matériellement impossible le maintien du jalon commercial du 15 septembre.\n- [Fiche Projet — Projet Alpha (E-Drive 400) — 2. Jalons prévisionnels initiaux]\n- Gel de définition technique : 20 mars 2026 (Validé)\n- Réception des lots de pré-série composants critiques : 10 août 2026\n- Assemblage des prototypes de qualification sur la **cellule d'assemblage A3** : 11 au 24 août 2026\n- Campagne de tests et homologation par l'**équipe Qualité** : 25 août au 14 septembre 2026\n- **Date initiale de lancement commercial** : **15 septembre 2026**",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 0.75,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "four F-2",
+          "Beta Mécanique",
+          "pièces X47",
+          "cellule d'assemblage A3"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "Beta Mécanique",
+          "pièces X47",
+          "cellule d'assemblage A3"
+        ],
+        "missing_facts_answer": [
+          "four F-2"
+        ],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "04_cr_reunion_production_s33.md",
+          "02_commande_fournisseur_BM2026.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md",
+          "09_rapport_maintenance_atelier_2026.md"
+        ],
+        "retrieval_ms": 8.43,
+        "generation_ms": 2.91,
+        "total_ms": 11.36,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : Cellule d'assemblage A3 --[LIE_A]--> Cellule d'assemblage A1\n  • Chaîne causale : Cellule d'assemblage A3 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026\n  • Chaîne causale : Cellule d'assemblage A1 --[LIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026\n  • Chaîne causale : Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200 | E-Drive 200 --[VALIDE_PAR]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine\n  • Chaîne causale : Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing\n\nÉléments factuels clés :\n- Cellule d'assemblage A1 --[LIE_A/IMPACTE_FINANCIEREMENT]--> E-Drive 200 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. [04_cr_reunion_production_s33.md, 06_presentation_entreprise_novatec.md, 12_note_direction_financiere_q3.md]\n- Cellule d'assemblage A3 --[LIE_A/IMPACTE_FINANCIEREMENT]--> Cellule d'assemblage A1 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. [04_cr_reunion_production_s33.md, 12_note_direction_financiere_q3.md]\n- Cellule d'assemblage A3 --[LIE_A/IMPACTE_FINANCIEREMENT]--> E-Drive 200 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. [04_cr_reunion_production_s33.md, 12_note_direction_financiere_q3.md]\n- Projet Alpha --[ASSOCIE_A/ASSEMBLE_SUR]--> Cellule d'assemblage A3 : Co-mentionné dans Fiche Projet — Projet Alpha (E-Drive 400) (2. Jalons prévisionnels initiaux) [01_fiche_projet_alpha.md]\n- Projet Gamma --[ASSOCIE_A/IMPACTE_FINANCIEREMENT]--> Cellule d'assemblage A1 : Co-mentionné dans Fiche Projet — Projet Gamma (E-Drive 200 Gen2) (2. Approvisionnement et production) [07_fiche_projet_gamma_edrive200.md]\n- Pièces X47 --[BLOQUE]--> Cellule d'assemblage A3 : L'absence des **pièces X47** paralyse directement la **cellule d'assemblage A3**, car l'arbre rotorique constitue la première étape de montage sur la ligne d'emmanchement haute précision : [04_cr_reunion_production_s33.md]\n- Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 : L'intégration mécanique et l'équilibrage dynamique du **Projet Alpha** sont exclusivement affectés à la **cellule d'assemblage A3**, seule ligne de l'usine de Villeurbanne équipée du banc d'emmanchement haute précision requis pour les **piè [01_fiche_projet_alpha.md]\n- Cellule d'assemblage A3 --[VALIDE_PAR]--> Équipe Qualité : Action 1 (Julien Roche)** : Transmettre immédiatement le nouveau planning de sortie de la **cellule d'assemblage A3** (14 septembre) à la Direction Qualité afin de réévaluer le créneau des essais d'endurance. [04_cr_reunion_production_s33.md]\n- Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> E-Drive 400 : Cellule d'assemblage A3** : ligne de haute précision équipée pour l'emmanchement thermique et l'équilibrage dynamique du nouvel **E-Drive 400**. [06_presentation_entreprise_novatec.md]\n- Entités clés : Alpha Fonderie (FOURNISSEUR), Cellule d'assemblage A1 (EQUIPEMENT), Cellule d'assemblage A3 (EQUIPEMENT), E-Drive 200 (PRODUIT), Fonderie Alpine (FOURNISSEUR), Pièces Y12 (COMPOSANT), Projet Gamma (PROJET), Précision Rhône (FOURNISSEUR), Stratégie Double-Sourcing (RISQUE), Thomas Giraud (PERSONNE)\n- **Arrêt partiel forcé de la cellule d'assemblage A3** du 11 août au 28 août 2026 (14 jours ouvrés d'inactivité sur le programme prioritaire).\n- **Replanification de l'assemblage** : le montage du lot de pré-série démarrera dès le lundi 31 août 2026 en horaire renforcé (2x8 avec heures supplémentaires validées).\n- Assemblage des prototypes de qualification sur la **cellule d'assemblage A3** : 11 au 24 août 2026\n- 1. **Risque Critique — Beta Mécanique (Pièces X47)** : Fournisseur unique pour les arbres rotoriques traités thermiquement. L'absence d'équipement redondant chez ce sous-traitant expose directement la chaîne de production NOVATEC à tout arrêt machine majeur. Un plan de sécurisation est indispensable.\n- **Cellule d'assemblage A2** : arrêt ponctuel de **6 heures** le 14 juillet 2026 suite à la dérive d'un capteur de couple sur le poste de vissage automatique. Capteur remplacé depuis le stock interne ; impact nul sur les livraisons clients.\n- **Cellule d'assemblage A3** : disponibilité technique **100 %**. Tous les outillages d'emmanchement et d'équilibrage dynamique ont passé la qualification géométrique le 24 juillet 2026. La ligne est techniquement prête à produire dès réception des composants.\n- Malgré la mise en place d'une équipe renforcée sur la **cellule d'assemblage A3**, la fin d'assemblage du lot de qualification glisse du **24 août au 14 septembre 2026** (soit **3 semaines de retard net** en sortie de ligne).\n- La Direction de Production confirme que les premiers ensembles de pré-série issus de la **cellule d'assemblage A3** ne seront livrés au laboratoire d'essais que le **14 septembre 2026** au lieu du 24 août 2026 initialement prévu. Ce retard industriel de 3 semaines rend matériellement impossible le maintien du jalon commercial du 15 septembre.",
+        "graph_paths": [
+          "Cellule d'assemblage A3 --[LIE_A]--> Cellule d'assemblage A1",
+          "Cellule d'assemblage A3 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026",
+          "Cellule d'assemblage A1 --[LIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[REPORTE_A]--> Report au 6 octobre 2026",
+          "Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200 | E-Drive 200 --[VALIDE_PAR]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine",
+          "Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing",
+          "Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique",
+          "Cellule d'assemblage A3 --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[IMPACTE_FINANCIEREMENT]--> Surcoûts directs (36 500 €)",
+          "Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2",
+          "Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> E-Drive 400 | E-Drive 400 --[FOURNI_PAR]--> ElectroVolt Systems",
+          "Cellule d'assemblage A1 --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q6",
+      "category": "multihop_causal",
+      "label": "Multi-sauts (Piège sémantique F-1 vs F-2)",
+      "question": "Le retard du lancement de l'E-Drive 400 est-il causé par un problème d'équipement interne à l'usine NOVATEC (comme le four F-1 ou la cellule A3) ou par un fournisseur externe ?",
+      "expected_facts": [
+        "four F-1",
+        "four F-2",
+        "Beta Mécanique",
+        "sous-traitant",
+        "100 %"
+      ],
+      "expected_sources": [
+        "03_rapport_incident_four_F2.md",
+        "09_rapport_maintenance_atelier_2026.md",
+        "02_commande_fournisseur_BM2026.md"
+      ],
+      "reference_answer": "Le retard est causé par un fournisseur externe (Beta Mécanique) suite à la panne de son four de traitement thermique F-2. Côté NOVATEC, aucune panne interne n'est en cause : la cellule A3 avait une disponibilité technique de 100 % et le four interne F-1 a simplement eu une maintenance préventive planifiée en juin sans impact.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.6,
+        "answer_fact_recall": 0.6,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "four F-1",
+          "four F-2",
+          "Beta Mécanique"
+        ],
+        "missing_facts_context": [
+          "sous-traitant",
+          "100 %"
+        ],
+        "matched_facts_answer": [
+          "four F-1",
+          "four F-2",
+          "Beta Mécanique"
+        ],
+        "missing_facts_answer": [
+          "sous-traitant",
+          "100 %"
+        ],
+        "sources_found": [
+          "03_rapport_incident_four_F2.md",
+          "12_note_direction_financiere_q3.md",
+          "02_commande_fournisseur_BM2026.md",
+          "09_rapport_maintenance_atelier_2026.md"
+        ],
+        "retrieval_ms": 1.34,
+        "generation_ms": 0.33,
+        "total_ms": 1.7,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Rapport d'Incident Technique — Panne du Four F-2 — 2. Indisponibilité de l'équipement]\n- Le **four F-2** est le seul équipement du site de **Beta Mécanique** certifié pour atteindre la courbe thermique sous vide imposée aux pièces d'arbres haute résistance. Aucun report de charge n'est possible sur le four F-1 (limité aux traitements basse température non qualifiés).\n- [Note Direction Financière — Impact Budgétaire T3 2026 — 1. Analyse financière du report du Projet Alpha]\n- Le glissement du lancement de l'**E-Drive 400** au **6 octobre 2026** entraîne des impacts financiers directs mais maîtrisés sur le troisième trimestre :\n- [Bon de Commande Fournisseur — Pièces X47 — 4. Clauses de retard]\n- Tout aléa matériel ou d'équipement susceptible de décaler la livraison de plus de 48 heures doit faire l'objet d'un avis d'incident formel dans un délai de 24 heures ouvrées.\n- [Rapport de Maintenance Interne — Ateliers NOVATEC (T2-T3 2026) — 3. Conclusion]\n- Aucune défaillance d'équipement interne de l'usine de Villeurbanne n'affecte les programmes de lancement du second semestre 2026.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 0.6,
+        "answer_fact_recall": 0.4,
+        "source_recall": 0.6667,
+        "matched_facts_context": [
+          "four F-2",
+          "Beta Mécanique",
+          "sous-traitant"
+        ],
+        "missing_facts_context": [
+          "four F-1",
+          "100 %"
+        ],
+        "matched_facts_answer": [
+          "four F-2",
+          "Beta Mécanique"
+        ],
+        "missing_facts_answer": [
+          "four F-1",
+          "sous-traitant",
+          "100 %"
+        ],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "04_cr_reunion_production_s33.md",
+          "02_commande_fournisseur_BM2026.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md"
+        ],
+        "retrieval_ms": 8.77,
+        "generation_ms": 2.92,
+        "total_ms": 11.7,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : E-Drive 400 --[LIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2 | Four F-2 --[ASSOCIE_A]--> Four interne F-1\n  • Chaîne causale : E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3\n  • Chaîne causale : E-Drive 400 --[LIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2\n  • Chaîne causale : E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200\n  • Chaîne causale : E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> Cellule d'assemblage A1\n\nÉléments factuels clés :\n- E-Drive 400 --[REPORTE_A/LIE_A]--> Projet Alpha : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md, 06_presentation_entreprise_novatec.md, 08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026 : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 [05_cr_comite_pilotage_qualite.md, 12_note_direction_financiere_q3.md]\n- Cellule d'assemblage A1 --[LIE_A/IMPACTE_FINANCIEREMENT]--> E-Drive 200 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. [04_cr_reunion_production_s33.md, 06_presentation_entreprise_novatec.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[LIE_A/FOURNI_PAR]--> Onduleurs INV-90 : Pré-série E-Drive 400** : l'intégralité du lot de 650 onduleurs **INV-90** a été réceptionnée avec 5 jours d'avance le 20 juillet 2026 et stockée en zone sécurisée ESD. [08_rapport_fournisseur_electrovolt.md, 12_note_direction_financiere_q3.md]\n- E-Drive 400 --[FOURNI_PAR]--> ElectroVolt Systems : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- E-Drive 400 --[FOURNI_PAR]--> Précision Rhône : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> E-Drive 400 : Cellule d'assemblage A3** : ligne de haute précision équipée pour l'emmanchement thermique et l'équilibrage dynamique du nouvel **E-Drive 400**. [06_presentation_entreprise_novatec.md]\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Entités clés : Beta Mécanique (FOURNISSEUR), Four F-2 (EQUIPEMENT), Four interne F-1 (EQUIPEMENT), Karim Benali (PERSONNE), Marc Delacroix (PERSONNE), NOVATEC (ENTREPRISE), Pièces X47 (COMPOSANT), Éric Dumas (PERSONNE)\n- Four F-2 --[ASSOCIE_A]--> Four interne F-1 : Co-mentionné dans Rapport d'Incident Technique — Panne du Four F-2 (2. Indisponibilité de l'équipement) (03_rapport_incident_four_F2.md)\n- **Pré-série E-Drive 400** : l'intégralité du lot de 650 onduleurs **INV-90** a été réceptionnée avec 5 jours d'avance le 20 juillet 2026 et stockée en zone sécurisée ESD. **Aucun retard n'est à déplorer côté ElectroVolt Systems pour le lancement 2026.**\n- L'intégration mécanique et l'équilibrage dynamique du **Projet Alpha** sont exclusivement affectés à la **cellule d'assemblage A3**, seule ligne de l'usine de Villeurbanne équipée du banc d'emmanchement haute précision requis pour les **pièces X47**. Une fois assemblés, les ensembles E-Drive 400 sont transférés à l'**équipe Qualité** pour validation réglementaire avant libération commerciale.\n- La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Précision Rhône** (estimé à 65 000 €) devront être intégrés au budget 2027.\n- En raison des tolérances géométriques strictes (±0,005 mm) et du cycle de trempe sous vide à 860 °C requis par le cahier des charges, **Beta Mécanique** est à ce jour le **fournisseur unique** homologué par NOVATEC pour la production des **pièces X47**. Le traitement thermique est réalisé en interne sur le site de Saint-Étienne par Beta Mécanique avant rectification finale.",
+        "graph_paths": [
+          "E-Drive 400 --[LIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2 | Four F-2 --[ASSOCIE_A]--> Four interne F-1",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3",
+          "E-Drive 400 --[LIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200",
+          "E-Drive 400 --[ASSEMBLE_SUR]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> Cellule d'assemblage A1",
+          "Four interne F-1 --[ASSOCIE_A]--> Four F-2 | Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[BLOQUE]--> Cellule d'assemblage A3",
+          "Four interne F-1 --[ASSOCIE_A]--> Four F-2",
+          "Four interne F-1 --[ASSOCIE_A]--> Four F-2 | Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[BLOQUE]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> E-Drive 200",
+          "Four interne F-1 --[ASSOCIE_A]--> Four F-2 | Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[BLOQUE]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> Cellule d'assemblage A1",
+          "Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q7",
+      "category": "multihop_causal",
+      "label": "Multi-sauts (Impact financier et client)",
+      "question": "Quelles sont les conséquences financières du problème survenu chez Beta Mécanique pour NOVATEC, et la pénalité avec VoltMobil Utilitaires sera-t-elle déclenchée ?",
+      "expected_facts": [
+        "36 500 €",
+        "18 000 €",
+        "7 500 €",
+        "45 000 €",
+        "6 octobre 2026",
+        "évite"
+      ],
+      "expected_sources": [
+        "03_rapport_incident_four_F2.md",
+        "05_cr_comite_pilotage_qualite.md",
+        "12_note_direction_financiere_q3.md"
+      ],
+      "reference_answer": "La panne du four F-2 chez Beta Mécanique entraîne en cascade 36 500 € de surcoûts directs pour NOVATEC (18 000 € d'heures supplémentaires sur A3, 7 500 € de mobilisation week-end Qualité, 11 000 € d'immobilisation nette). Toutefois, le lancement étant maintenu au 6 octobre 2026 (avant la date limite du 15 octobre), la pénalité de 45 000 € envers VoltMobil Utilitaires est évitée.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.5,
+        "answer_fact_recall": 0.5,
+        "source_recall": 0.6667,
+        "matched_facts_context": [
+          "45 000 €",
+          "6 octobre 2026",
+          "évite"
+        ],
+        "missing_facts_context": [
+          "36 500 €",
+          "18 000 €",
+          "7 500 €"
+        ],
+        "matched_facts_answer": [
+          "45 000 €",
+          "6 octobre 2026",
+          "évite"
+        ],
+        "missing_facts_answer": [
+          "36 500 €",
+          "18 000 €",
+          "7 500 €"
+        ],
+        "sources_found": [
+          "12_note_direction_financiere_q3.md",
+          "03_rapport_incident_four_F2.md",
+          "01_fiche_projet_alpha.md",
+          "04_cr_reunion_production_s33.md"
+        ],
+        "retrieval_ms": 1.4,
+        "generation_ms": 0.39,
+        "total_ms": 1.83,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Note Direction Financière — Impact Budgétaire T3 2026 — 2. Risque de pénalités contractuelles client]\n- Le contrat cadre signé avec le client pilote **VoltMobil Utilitaires** prévoit une pénalité de retard de **45 000 €** si la livraison du premier lot commercial intervient après le **15 octobre 2026**. En maintenant le lancement ferme au **6 octobre 2026**, NOVATEC conserve une marge de sécurité de 9 jours et **évite totalement cette pénalité**.\n- [Rapport d'Incident Technique — Panne du Four F-2 — En-tête & Métadonnées]\n- **Référence incident** : `INC-BM-2026-019`\n- **Émetteur** : **Beta Mécanique SAS** — Direction Maintenance & Production (Saint-Étienne)\n- **Destinataire** : Service Achats & Qualité Fournisseurs, NOVATEC SAS\n- **Date de déclaration** : 29 juillet 2026\n- **Rédacteur** : Marc Delacroix (Directeur Industriel, Beta Mécanique)\n- [Fiche Projet — Projet Alpha (E-Drive 400) — 1. Objectif du projet]\n- Le **Projet Alpha** vise à industrialiser et lancer commercialement le nouveau système de propulsion électrique **E-Drive 400**, un groupe motopropulseur synchrone à aimants permanents de 150 kW destiné aux véhicules utilitaires légers électriques européens. Le client pilote engagé pour les premières livraisons de série est **VoltMobil Utilitaires**.\n- [Compte Rendu de Réunion — Production & Ordonnancement (Semaine 33) — 2. Conséquences sur la cellule d'assemblage A3]",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 0.6667,
+        "answer_fact_recall": 0.6667,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "36 500 €",
+          "45 000 €",
+          "6 octobre 2026",
+          "évite"
+        ],
+        "missing_facts_context": [
+          "18 000 €",
+          "7 500 €"
+        ],
+        "matched_facts_answer": [
+          "36 500 €",
+          "45 000 €",
+          "6 octobre 2026",
+          "évite"
+        ],
+        "missing_facts_answer": [
+          "18 000 €",
+          "7 500 €"
+        ],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "02_commande_fournisseur_BM2026.md",
+          "04_cr_reunion_production_s33.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md"
+        ],
+        "retrieval_ms": 9.16,
+        "generation_ms": 2.94,
+        "total_ms": 12.11,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique\n  • Chaîne causale : VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine\n  • Chaîne causale : VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3\n  • Chaîne causale : VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[IMPACTE_FINANCIEREMENT]--> Surcoûts directs (36 500 €)\n  • Chaîne causale : Beta Mécanique --[FOURNI_PAR]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[FOURNI_PAR]--> Fonderie Alpine\n\nÉléments factuels clés :\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md]\n- Beta Mécanique --[FOURNI_PAR]--> Pièces X47 : En raison des tolérances géométriques strictes (±0,005 mm) et du cycle de trempe sous vide à 860 °C requis par le cahier des charges, **Beta Mécanique** est à ce jour le **fournisseur unique** homologué par NOVATEC pour la production des ** [02_commande_fournisseur_BM2026.md, 10_note_logistique_approvisionnements.md]\n- Cellule d'assemblage A1 --[LIE_A/IMPACTE_FINANCIEREMENT]--> E-Drive 200 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. [04_cr_reunion_production_s33.md, 06_presentation_entreprise_novatec.md, 12_note_direction_financiere_q3.md]\n- Beta Mécanique --[FOURNI_PAR]--> NOVATEC : En raison des tolérances géométriques strictes (±0,005 mm) et du cycle de trempe sous vide à 860 °C requis par le cahier des charges, **Beta Mécanique** est à ce jour le **fournisseur unique** homologué par NOVATEC pour la production des ** [02_commande_fournisseur_BM2026.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> NOVATEC : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> Projet Alpha : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- ElectroVolt Systems --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Projet Alpha --[FOURNI_PAR]--> E-Drive 600 HD : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. [08_rapport_fournisseur_electrovolt.md]\n- Cellule d'assemblage A3 --[ASSEMBLE_SUR]--> Pièces X47 : L'intégration mécanique et l'équilibrage dynamique du **Projet Alpha** sont exclusivement affectés à la **cellule d'assemblage A3**, seule ligne de l'usine de Villeurbanne équipée du banc d'emmanchement haute précision requis pour les **piè [01_fiche_projet_alpha.md]\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md)\n- Entités clés : Beta Mécanique (FOURNISSEUR), Four F-2 (EQUIPEMENT), Four interne F-1 (EQUIPEMENT), Karim Benali (PERSONNE), Marc Delacroix (PERSONNE), NOVATEC (ENTREPRISE), Pièces X47 (COMPOSANT), Éric Dumas (PERSONNE)\n- 1. **Risque Critique — Beta Mécanique (Pièces X47)** : Fournisseur unique pour les arbres rotoriques traités thermiquement. L'absence d'équipement redondant chez ce sous-traitant expose directement la chaîne de production NOVATEC à tout arrêt machine majeur. Un plan de sécurisation est indispensable.\n- Le contrat cadre signé avec le client pilote **VoltMobil Utilitaires** prévoit une pénalité de retard de **45 000 €** si la livraison du premier lot commercial intervient après le **15 octobre 2026**. En maintenant le lancement ferme au **6 octobre 2026**, NOVATEC conserve une marge de sécurité de 9 jours et **évite totalement cette pénalité**.\n- Le **Projet Alpha** vise à industrialiser et lancer commercialement le nouveau système de propulsion électrique **E-Drive 400**, un groupe motopropulseur synchrone à aimants permanents de 150 kW destiné aux véhicules utilitaires légers électriques européens. Le client pilote engagé pour les premières livraisons de série est **VoltMobil Utilitaires**.\n- L'intégration mécanique et l'équilibrage dynamique du **Projet Alpha** sont exclusivement affectés à la **cellule d'assemblage A3**, seule ligne de l'usine de Villeurbanne équipée du banc d'emmanchement haute précision requis pour les **pièces X47**. Une fois assemblés, les ensembles E-Drive 400 sont transférés à l'**équipe Qualité** pour validation réglementaire avant libération commerciale.\n- En raison des tolérances géométriques strictes (±0,005 mm) et du cycle de trempe sous vide à 860 °C requis par le cahier des charges, **Beta Mécanique** est à ce jour le **fournisseur unique** homologué par NOVATEC pour la production des **pièces X47**. Le traitement thermique est réalisé en interne sur le site de Saint-Étienne par Beta Mécanique avant rectification finale.\n- **ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD.",
+        "graph_paths": [
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Beta Mécanique",
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Gamma | Projet Gamma --[ASSOCIE_A]--> Fonderie Alpine",
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing",
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3",
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2",
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[IMPACTE_FINANCIEREMENT]--> Surcoûts directs (36 500 €)",
+          "VoltMobil Utilitaires --[ASSOCIE_A]--> Projet Alpha | Projet Alpha --[ASSOCIE_A]--> Cellule d'assemblage A3 | Cellule d'assemblage A3 --[LIE_A]--> Cellule d'assemblage A1",
+          "Beta Mécanique --[FOURNI_PAR]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[FOURNI_PAR]--> Fonderie Alpine",
+          "Beta Mécanique --[FOURNI_PAR]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing",
+          "Beta Mécanique --[FOURNI_PAR]--> Pièces X47 | Pièces X47 --[BLOQUE]--> Cellule d'assemblage A3"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q8",
+      "category": "multihop_causal",
+      "label": "Multi-sauts (Fournisseur & Remédiation)",
+      "question": "Quel lien existe-t-il entre l'arrêt du four F-2, le succès du Projet Gamma et la recommandation d'intégrer Précision Rhône en 2027 ?",
+      "expected_facts": [
+        "Beta Mécanique",
+        "mono-source",
+        "Projet Gamma",
+        "double-sourcing",
+        "Précision Rhône",
+        "pièces X47"
+      ],
+      "expected_sources": [
+        "03_rapport_incident_four_F2.md",
+        "07_fiche_projet_gamma_edrive200.md",
+        "10_note_logistique_approvisionnements.md"
+      ],
+      "reference_answer": "La panne du four F-2 chez Beta Mécanique a révélé la vulnérabilité critique du mono-sourcing sur les pièces X47. À l'inverse, le Projet Gamma (E-Drive 200) a été livré sans retard grâce au double-sourcing (Alpha Fonderie et Fonderie Alpine). NOVATEC recommande donc de répliquer ce modèle en qualifiant Précision Rhône comme second fournisseur de pièces X47 en 2027.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.3333,
+        "answer_fact_recall": 0.3333,
+        "source_recall": 0.3333,
+        "matched_facts_context": [
+          "Précision Rhône",
+          "pièces X47"
+        ],
+        "missing_facts_context": [
+          "Beta Mécanique",
+          "mono-source",
+          "Projet Gamma",
+          "double-sourcing"
+        ],
+        "matched_facts_answer": [
+          "Précision Rhône",
+          "pièces X47"
+        ],
+        "missing_facts_answer": [
+          "Beta Mécanique",
+          "mono-source",
+          "Projet Gamma",
+          "double-sourcing"
+        ],
+        "sources_found": [
+          "03_rapport_incident_four_F2.md",
+          "12_note_direction_financiere_q3.md"
+        ],
+        "retrieval_ms": 1.45,
+        "generation_ms": 0.5,
+        "total_ms": 1.98,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Rapport d'Incident Technique — Panne du Four F-2 — 1. Description de l'incident]\n- Le 28 juillet 2026 à 14h20, lors d'un cycle de traitement thermique sous vide, le **four F-2** (four industriel haute température dédié aux pièces de précision en acier allié) a subi un arrêt d'urgence brutal suivi d'une mise en sécurité totale.\n- [Rapport d'Incident Technique — Panne du Four F-2 — 3. Impact sur les commandes en cours]\n- En conséquence de la panne du **four F-2**, le traitement thermique du lot de **pièces X47** (commande `CMD-2026-0842`) est suspendu. La livraison initialement contractée au 10 août 2026 ne pourra pas être honorée.\n- **Nouvelle date de livraison estimée des pièces X47** : **28 août 2026** (Semaine 35), soit un décalage de près de trois semaines.\n- [Note Direction Financière — Impact Budgétaire T3 2026 — 3. Perspectives de rentabilité 2026-2027]\n- La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Précision Rhône** (estimé à 65 000 €) devront être intégrés au budget 2027.\n- [Rapport d'Incident Technique — Panne du Four F-2 — 2. Indisponibilité de l'équipement]\n- ssible sur le four F-1 (limité aux traitements basse température non qualifiés).\n- Le délai incompressible de remise en service est évalué à **18 jours ouvrés** :\n- Approvisionnement et livraison des résistances molybdène depuis Munich : 9 jours ouvrés\n- Remplacement, câblage de la carte PID et mise sous vide : 5 jours ouvrés\n- Requalification thermique métrologique obligatoire : 4 jours ouvrés\n- Reprise opérationnelle estimée du **four F-2** : **24 août 2026**.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "local_multihop",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 0.6667,
+        "source_recall": 1.0,
+        "matched_facts_context": [
+          "Beta Mécanique",
+          "mono-source",
+          "Projet Gamma",
+          "double-sourcing",
+          "Précision Rhône",
+          "pièces X47"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "Projet Gamma",
+          "double-sourcing",
+          "Précision Rhône",
+          "pièces X47"
+        ],
+        "missing_facts_answer": [
+          "Beta Mécanique",
+          "mono-source"
+        ],
+        "sources_found": [
+          "01_fiche_projet_alpha.md",
+          "05_cr_comite_pilotage_qualite.md",
+          "06_presentation_entreprise_novatec.md",
+          "08_rapport_fournisseur_electrovolt.md",
+          "10_note_logistique_approvisionnements.md",
+          "12_note_direction_financiere_q3.md",
+          "02_commande_fournisseur_BM2026.md",
+          "04_cr_reunion_production_s33.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "03_rapport_incident_four_F2.md"
+        ],
+        "retrieval_ms": 9.6,
+        "generation_ms": 3.31,
+        "total_ms": 12.94,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nChaînes causales identifiées :\n  • Chaîne causale : Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Précision Rhône\n  • Chaîne causale : Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[ASSOCIE_A]--> Projet Gamma\n  • Chaîne causale : Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Projet Alpha\n  • Chaîne causale : Four F-2 --[ASSOCIE_A]--> Four interne F-1\n  • Chaîne causale : Précision Rhône --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[ASSOCIE_A]--> Projet Gamma\n\nÉléments factuels clés :\n- Projet Gamma --[ASSOCIE_A/FOURNI_PAR]--> Alpha Fonderie : Co-mentionné dans Fiche Projet — Projet Gamma (E-Drive 200 Gen2) (2. Approvisionnement et production) [07_fiche_projet_gamma_edrive200.md, 10_note_logistique_approvisionnements.md]\n- Projet Gamma --[ASSOCIE_A/FOURNI_PAR]--> Stratégie Double-Sourcing : Co-mentionné dans Fiche Projet — Projet Gamma (E-Drive 200 Gen2) (2. Approvisionnement et production) [07_fiche_projet_gamma_edrive200.md, 10_note_logistique_approvisionnements.md]\n- Projet Gamma --[ASSOCIE_A/FOURNI_PAR]--> Fonderie Alpine : Co-mentionné dans Fiche Projet — Projet Gamma (E-Drive 200 Gen2) (2. Approvisionnement et production) [07_fiche_projet_gamma_edrive200.md, 10_note_logistique_approvisionnements.md]\n- Projet Gamma --[ASSOCIE_A/IMPACTE_FINANCIEREMENT]--> Cellule d'assemblage A1 : Co-mentionné dans Fiche Projet — Projet Gamma (E-Drive 200 Gen2) (2. Approvisionnement et production) [07_fiche_projet_gamma_edrive200.md]\n- E-Drive 400 --[FOURNI_PAR]--> Précision Rhône : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 : En conséquence de la panne du **four F-2**, le traitement thermique du lot de **pièces X47** (commande `CMD-2026-0842`) est suspendu. [03_rapport_incident_four_F2.md]\n- Stratégie Double-Sourcing --[FOURNI_PAR]--> Précision Rhône : Double-sourcing pièces X47** : lancer dès octobre 2026 la qualification d'un second sous-traitant mécanique régional, **Précision Rhône** (basé à Chambéry), afin de répartir les volumes 70 % / 30 % dès le T2 2027. [10_note_logistique_approvisionnements.md]\n- Pièces Y12 --[FOURNI_PAR]--> Alpha Fonderie : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. [07_fiche_projet_gamma_edrive200.md]\n- Pièces Y12 --[FOURNI_PAR]--> Stratégie Double-Sourcing : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. [07_fiche_projet_gamma_edrive200.md]\n- Pièces Y12 --[FOURNI_PAR]--> Fonderie Alpine : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. [07_fiche_projet_gamma_edrive200.md]\n- Stratégie Double-Sourcing --[FOURNI_PAR]--> Pièces X47 : Double-sourcing pièces X47** : lancer dès octobre 2026 la qualification d'un second sous-traitant mécanique régional, **Précision Rhône** (basé à Chambéry), afin de répartir les volumes 70 % / 30 % dès le T2 2027. [10_note_logistique_approvisionnements.md]\n- Projet Gamma --[LIE_A]--> E-Drive 200 : [Fiche Projet — Projet Gamma (E-Drive 200 Gen2) — En-tête & Métadonnées] [07_fiche_projet_gamma_edrive200.md]\n- Pièces X47 --[FOURNI_PAR]--> Précision Rhône : Double-sourcing pièces X47** : lancer dès octobre 2026 la qualification d'un second sous-traitant mécanique régional, **Précision Rhône** (basé à Chambéry), afin de répartir les volumes 70 % / 30 % dès le T2 2027. [10_note_logistique_approvisionnements.md]\n- Onduleurs INV-90 --[FOURNI_PAR]--> Précision Rhône : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré [12_note_direction_financiere_q3.md]\n- Entités clés : Alpha Fonderie (FOURNISSEUR), Cellule d'assemblage A1 (EQUIPEMENT), Cellule d'assemblage A3 (EQUIPEMENT), E-Drive 200 (PRODUIT), Fonderie Alpine (FOURNISSEUR), Pièces Y12 (COMPOSANT), Projet Gamma (PROJET), Précision Rhône (FOURNISSEUR), Stratégie Double-Sourcing (RISQUE), Thomas Giraud (PERSONNE)\n- **Double-sourcing pièces X47** : lancer dès octobre 2026 la qualification d'un second sous-traitant mécanique régional, **Précision Rhône** (basé à Chambéry), afin de répartir les volumes 70 % / 30 % dès le T2 2027.\n- La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Précision Rhône** (estimé à 65 000 €) devront être intégrés au budget 2027.\n- Le 28 juillet 2026 à 14h20, lors d'un cycle de traitement thermique sous vide, le **four F-2** (four industriel haute température dédié aux pièces de précision en acier allié) a subi un arrêt d'urgence brutal suivi d'une mise en sécurité totale.",
+        "graph_paths": [
+          "Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Précision Rhône",
+          "Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[ASSOCIE_A]--> Projet Gamma",
+          "Four F-2 --[PROVOQUE_RETARD]--> Pièces X47 | Pièces X47 --[ASSOCIE_A]--> Projet Alpha",
+          "Four F-2 --[ASSOCIE_A]--> Four interne F-1",
+          "Précision Rhône --[FOURNI_PAR]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[ASSOCIE_A]--> Projet Gamma",
+          "Précision Rhône --[FOURNI_PAR]--> E-Drive 400 | E-Drive 400 --[REPORTE_A]--> Projet Alpha",
+          "Précision Rhône --[FOURNI_PAR]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2 | Four F-2 --[ASSOCIE_A]--> Four interne F-1",
+          "Projet Gamma --[ASSOCIE_A]--> Équipe Qualité | Équipe Qualité --[ASSOCIE_A]--> Projet Alpha",
+          "Projet Gamma --[ASSOCIE_A]--> Stratégie Double-Sourcing | Stratégie Double-Sourcing --[FOURNI_PAR]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2 | Four F-2 --[ASSOCIE_A]--> Four interne F-1",
+          "Projet Alpha --[ASSOCIE_A]--> Pièces X47 | Pièces X47 --[PROVOQUE_RETARD]--> Four F-2 | Four F-2 --[ASSOCIE_A]--> Four interne F-1"
+        ],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q9",
+      "category": "globale_synthese",
+      "label": "Globale / Synthèse transversale",
+      "question": "Faites une synthèse globale des principaux risques opérationnels, fournisseurs et financiers identifiés chez NOVATEC en 2026 ainsi que du plan d'action envisagé pour 2027.",
+      "expected_facts": [
+        "Beta Mécanique",
+        "SiliciumTech",
+        "ElectroVolt Systems",
+        "Précision Rhône",
+        "36 500 €",
+        "stock"
+      ],
+      "expected_sources": [
+        "08_rapport_fournisseur_electrovolt.md",
+        "10_note_logistique_approvisionnements.md",
+        "12_note_direction_financiere_q3.md"
+      ],
+      "reference_answer": "NOVATEC fait face à trois grands risques fournisseurs : la dépendance mono-source critique envers Beta Mécanique (pièces X47, panne four F-2 ayant généré 36 500 € de surcoûts et 3 semaines de retard sur le Projet Alpha), les longs délais d'approvisionnement de SiliciumTech (16 semaines pour les capteurs Hall-H8) et la hausse tarifaire de +6 % annoncée pour 2027 par ElectroVolt Systems (onduleurs INV-90). Le plan d'action 2027 inclut la qualification de Précision Rhône (65 000 €) pour un double-sourcing 70/30 des pièces X47, la constitution d'un stock tampon de 3 semaines et une renégociation tarifaire avec ElectroVolt.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.8333,
+        "answer_fact_recall": 0.8333,
+        "source_recall": 0.3333,
+        "matched_facts_context": [
+          "Beta Mécanique",
+          "SiliciumTech",
+          "ElectroVolt Systems",
+          "Précision Rhône",
+          "stock"
+        ],
+        "missing_facts_context": [
+          "36 500 €"
+        ],
+        "matched_facts_answer": [
+          "Beta Mécanique",
+          "SiliciumTech",
+          "ElectroVolt Systems",
+          "Précision Rhône",
+          "stock"
+        ],
+        "missing_facts_answer": [
+          "36 500 €"
+        ],
+        "sources_found": [
+          "10_note_logistique_approvisionnements.md"
+        ],
+        "retrieval_ms": 1.31,
+        "generation_ms": 0.43,
+        "total_ms": 1.78,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Note Supply Chain & Gestion des Risques Fournisseurs (T3 2026) — 2. Plan d'atténuation recommandé pour 2027]\n- [Note Supply Chain & Gestion des Risques Fournisseurs (T3 2026) — 1. Cartographie des vulnérabilités mono-source (Single-Sourcing)]\n- 6 met en évidence trois risques majeurs de dépendance fournisseur chez NOVATEC :\n- 1. **Risque Critique — Beta Mécanique (Pièces X47)** : Fournisseur unique pour les arbres rotoriques traités thermiquement. L'absence d'équipement redondant chez ce sous-traitant expose directement la chaîne de production NOVATEC à tout arrêt machine majeur. Un plan de sécurisation est indispensable.\n- 2. **Risque Élevé — SiliciumTech (Capteurs Hall-H8)** : Délais d'approvisionnement longs (16 semaines) depuis l'Asie du Sud-Est, actuellement atténués par un stock tampon de 6 semaines en magasin à Villeurbanne.\n- 3. **Risque Modéré — ElectroVolt Systems (Onduleurs INV-90)** : Très bonne fiabilité logistique (98,5 %), mais exposition à l'inflation des semi-conducteurs SiC (+6 % annoncés pour 2027).\n- L'audit supply chain du troisième trimestre 2026 met en évidence trois risques majeurs de dépendance fournisseur chez NOVATEC :\n- **Double-sourcing pièces X47** : lancer dès octobre 2026 la qualification d'un second sous-traitant mécanique régional, **Précision Rhône** (basé à Chambéry), afin de répartir les volumes 70 % / 30 % dès le T2 2027.\n- **Stock stratégique de sécurité** : constituer un tampon permanent de 3 semaines de **pièces X47** (environ 150 unités) dès la montée en cadence série de l'E-Drive 400.\n- **Généralisation du modèle Projet Gamma** : répliquer la stratégie multi-fournisseurs réussie avec Alpha Fonderie et Fonderie Alpine.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "global_communities",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 0.6667,
+        "source_recall": 0.6667,
+        "matched_facts_context": [
+          "Beta Mécanique",
+          "SiliciumTech",
+          "ElectroVolt Systems",
+          "Précision Rhône",
+          "36 500 €",
+          "stock"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "Beta Mécanique",
+          "ElectroVolt Systems",
+          "Précision Rhône",
+          "36 500 €"
+        ],
+        "missing_facts_answer": [
+          "SiliciumTech",
+          "stock"
+        ],
+        "sources_found": [
+          "10_note_logistique_approvisionnements.md",
+          "06_presentation_entreprise_novatec.md",
+          "03_rapport_incident_four_F2.md",
+          "09_rapport_maintenance_atelier_2026.md",
+          "12_note_direction_financiere_q3.md"
+        ],
+        "retrieval_ms": 18.49,
+        "generation_ms": 2.03,
+        "total_ms": 20.53,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- Cellule d'assemblage A1 --[LIE_A/IMPACTE_FINANCIEREMENT]--> E-Drive 200 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. (04_cr_reunion_production_s33.md, 06_presentation_entreprise_novatec.md, 12_note_direction_financiere_q3.md)\n- E-Drive 200 --[VALIDE_PAR]--> Projet Gamma : E-Drive 200 (80 kW)** : moteur compact pour véhicules de livraison urbains (en production série depuis 2024, amélioré dans le cadre du Projet Gamma). (06_presentation_entreprise_novatec.md)\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md)\n- E-Drive 400 --[REPORTE_A/LIE_A]--> Projet Alpha : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 (05_cr_comite_pilotage_qualite.md, 06_presentation_entreprise_novatec.md, 08_rapport_fournisseur_electrovolt.md)\n- E-Drive 400 --[REPORTE_A]--> Report au 6 octobre 2026 : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 (05_cr_comite_pilotage_qualite.md, 12_note_direction_financiere_q3.md)\n- E-Drive 400 --[FOURNI_PAR]--> ElectroVolt Systems : La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Pré (12_note_direction_financiere_q3.md)\n- Surcoûts directs (36 500 €) --[IMPACTE_FINANCIEREMENT]--> Projet Alpha : Total des surcoûts directs identifiés** : **36 500 €**, soit moins de 0,9 % du budget global du Projet Alpha (4,2 M€). (12_note_direction_financiere_q3.md)\n- VoltMobil Utilitaires --[IMPACTE_FINANCIEREMENT]--> Report au 6 octobre 2026 : Hélène Vidal informera formellement le client pilote **VoltMobil Utilitaires** dès le 3 septembre 2026 de la nouvelle date de lancement au **6 octobre 2026**, afin de préserver la relation contractuelle et d'éviter le déclenchement des péna (05_cr_comite_pilotage_qualite.md)\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md)\n- Sophie Laurent --[VALIDE_PAR]--> Normes ISO 26262 / UNECE R100 : L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes ** (06_presentation_entreprise_novatec.md)\n- Équipe Qualité --[VALIDE_PAR]--> Sophie Laurent : L'**équipe Qualité** (dirigée par **Sophie Laurent**, 14 personnes) opère le laboratoire d'essais interne (2 chambres climatiques, 1 banc vibratoire et 1 banc CEM) et garantit la conformité des produits aux normes automobiles européennes ** (06_presentation_entreprise_novatec.md)\n- [Note Supply Chain & Gestion des Risques Fournisseurs (T3 2026) — 1. Cartographie des vulnérabilités mono-source (Single-Sourcing)]\n- 6 met en évidence trois risques majeurs de dépendance fournisseur chez NOVATEC :\n- 1. **Risque Critique — Beta Mécanique (Pièces X47)** : Fournisseur unique pour les arbres rotoriques traités thermiquement. L'absence d'équipement redondant chez ce sous-traitant expose directement la chaîne de production NOVATEC à tout arrêt machine majeur. Un plan de sécurisation est indispensable.\n- 3. **Risque Modéré — ElectroVolt Systems (Onduleurs INV-90)** : Très bonne fiabilité logistique (98,5 %), mais exposition à l'inflation des semi-conducteurs SiC (+6 % annoncés pour 2027).\n- [Note Supply Chain & Gestion des Risques Fournisseurs (T3 2026) — 2. Plan d'atténuation recommandé pour 2027]\n- [Rapport de Maintenance Interne — Ateliers NOVATEC (T2-T3 2026) — 1. État des cellules d'assemblage internes]\n- La marge brute cible de l'E-Drive 400 reste inchangée à **28 %** pour 2026, mais la hausse annoncée de +6 % par **ElectroVolt Systems** sur les onduleurs INV-90 en 2027 ainsi que l'investissement de qualification du second fournisseur **Précision Rhône** (estimé à 65 000 €) devront être intégrés au budget 2027.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    },
+    {
+      "id": "Q10",
+      "category": "globale_synthese",
+      "label": "Globale / Cartographie organisationnelle",
+      "question": "Comment s'articulent les projets (Alpha et Gamma), les cellules d'assemblage (A1, A2, A3), les fournisseurs clés et les équipes internes de NOVATEC ?",
+      "expected_facts": [
+        "E-Drive 400",
+        "E-Drive 200",
+        "cellule d'assemblage A1",
+        "cellule d'assemblage A3",
+        "Beta Mécanique",
+        "Alpha Fonderie",
+        "ElectroVolt Systems",
+        "équipe Qualité"
+      ],
+      "expected_sources": [
+        "01_fiche_projet_alpha.md",
+        "06_presentation_entreprise_novatec.md",
+        "07_fiche_projet_gamma_edrive200.md",
+        "08_rapport_fournisseur_electrovolt.md"
+      ],
+      "reference_answer": "NOVATEC déploie sa gamme autour de deux programmes actifs en 2026 : le Projet Alpha (E-Drive 400, dirigé par Claire Moreau) assemblé sur la cellule A3 avec des pièces X47 (Beta Mécanique), des onduleurs INV-90 (ElectroVolt Systems) et des capteurs Hall-H8 (SiliciumTech) ; et le Projet Gamma (E-Drive 200 Gen2, dirigé par Thomas Giraud) produit sur la cellule A1 avec des carters Y12 (Alpha Fonderie / Fonderie Alpine). La cellule A2 gère le bobinage et l'électronique, la production est pilotée par Julien Roche et toutes les homologations sont validées par l'équipe Qualité de Sophie Laurent.",
+      "vector_rag": {
+        "system_name": "RAG Vectoriel",
+        "search_mode": "vector_top_k",
+        "context_fact_recall": 0.5,
+        "answer_fact_recall": 0.5,
+        "source_recall": 0.5,
+        "matched_facts_context": [
+          "E-Drive 400",
+          "E-Drive 200",
+          "cellule d'assemblage A1",
+          "cellule d'assemblage A3"
+        ],
+        "missing_facts_context": [
+          "Beta Mécanique",
+          "Alpha Fonderie",
+          "ElectroVolt Systems",
+          "équipe Qualité"
+        ],
+        "matched_facts_answer": [
+          "E-Drive 400",
+          "E-Drive 200",
+          "cellule d'assemblage A1",
+          "cellule d'assemblage A3"
+        ],
+        "missing_facts_answer": [
+          "Beta Mécanique",
+          "Alpha Fonderie",
+          "ElectroVolt Systems",
+          "équipe Qualité"
+        ],
+        "sources_found": [
+          "09_rapport_maintenance_atelier_2026.md",
+          "06_presentation_entreprise_novatec.md",
+          "07_fiche_projet_gamma_edrive200.md"
+        ],
+        "retrieval_ms": 1.33,
+        "generation_ms": 0.41,
+        "total_ms": 1.77,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- [Rapport de Maintenance Interne — Ateliers NOVATEC (T2-T3 2026) — 1. État des cellules d'assemblage internes]\n- **Cellule d'assemblage A1** : disponibilité 99,2 %. Aucune panne bloquante sur la période.\n- **Cellule d'assemblage A2** : arrêt ponctuel de **6 heures** le 14 juillet 2026 suite à la dérive d'un capteur de couple sur le poste de vissage automatique. Capteur remplacé depuis le stock interne ; impact nul sur les livraisons clients.\n- **Cellule d'assemblage A3** : disponibilité technique **100 %**. Tous les outillages d'emmanchement et d'équilibrage dynamique ont passé la qualification géométrique le 24 juillet 2026. La ligne est techniquement prête à produire dès réception des composants.\n- [Présentation Entreprise — NOVATEC SAS — 2. Organisation industrielle de l'usine de Villeurbanne]\n- L'atelier principal de NOVATEC (dirigé par **Julien Roche**) s'articule autour de trois lignes spécialisées :\n- **Cellule d'assemblage A1** : dédiée à la production série du modèle E-Drive 200 (cadence 180 unités/mois).\n- **Cellule d'assemblage A2** : dédiée au bobinage statorique et à l'assemblage des sous-ensembles électroniques.\n- **Cellule d'assemblage A3** : ligne de haute précision équipée pour l'emmanchement thermique et l'équilibrage dynamique du nouvel **E-Drive 400**.\n- [Fiche Projet — Projet Gamma (E-Drive 200 Gen2) — 3. Bilan]\n- Le Projet Gamma a été livré dans le budget (1,1 M€) et sans aucun retard calendaire, permettant une augmentation de cadence de 15 % sur la **cellule d'assemblage A1** dès juin 2026. Le double-sourcing sur les pièces Y12 a été salué comme une bonne pratique à étendre aux autres programmes.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      },
+      "graph_rag": {
+        "system_name": "GraphRAG",
+        "search_mode": "global_communities",
+        "context_fact_recall": 1.0,
+        "answer_fact_recall": 0.875,
+        "source_recall": 0.5,
+        "matched_facts_context": [
+          "E-Drive 400",
+          "E-Drive 200",
+          "cellule d'assemblage A1",
+          "cellule d'assemblage A3",
+          "Beta Mécanique",
+          "Alpha Fonderie",
+          "ElectroVolt Systems",
+          "équipe Qualité"
+        ],
+        "missing_facts_context": [],
+        "matched_facts_answer": [
+          "E-Drive 400",
+          "E-Drive 200",
+          "cellule d'assemblage A1",
+          "cellule d'assemblage A3",
+          "Beta Mécanique",
+          "Alpha Fonderie",
+          "ElectroVolt Systems"
+        ],
+        "missing_facts_answer": [
+          "équipe Qualité"
+        ],
+        "sources_found": [
+          "09_rapport_maintenance_atelier_2026.md",
+          "06_presentation_entreprise_novatec.md",
+          "07_fiche_projet_gamma_edrive200.md",
+          "10_note_logistique_approvisionnements.md"
+        ],
+        "retrieval_ms": 17.54,
+        "generation_ms": 1.96,
+        "total_ms": 19.51,
+        "answer": "Synthèse basée exclusivement sur le contexte récupéré (mode local extractif sans API) :\n\nÉléments factuels clés :\n- Entités clés : Alpha Fonderie (FOURNISSEUR), Cellule d'assemblage A1 (EQUIPEMENT), Cellule d'assemblage A3 (EQUIPEMENT), E-Drive 200 (PRODUIT), Fonderie Alpine (FOURNISSEUR), Pièces Y12 (COMPOSANT), Projet Gamma (PROJET), Précision Rhône (FOURNISSEUR), Stratégie Double-Sourcing (RISQUE), Thomas Giraud (PERSONNE)\n- Alpha Fonderie --[FOURNI_PAR]--> Stratégie Double-Sourcing : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. (07_fiche_projet_gamma_edrive200.md)\n- Alpha Fonderie --[FOURNI_PAR]--> Fonderie Alpine : Généralisation du modèle Projet Gamma** : répliquer la stratégie multi-fournisseurs réussie avec Alpha Fonderie et Fonderie Alpine. (10_note_logistique_approvisionnements.md)\n- Pièces Y12 --[FOURNI_PAR]--> Alpha Fonderie : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. (07_fiche_projet_gamma_edrive200.md)\n- Pièces Y12 --[FOURNI_PAR]--> Stratégie Double-Sourcing : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. (07_fiche_projet_gamma_edrive200.md)\n- Pièces Y12 --[FOURNI_PAR]--> Fonderie Alpine : Composant principal modifié** : carter aluminium moulé haute pression **Y12**, fourni par **Alpha Fonderie** (site d'Annecy) avec un double-sourcing validé auprès de Fonderie Alpine. (07_fiche_projet_gamma_edrive200.md)\n- Cellule d'assemblage A1 --[LIE_A/IMPACTE_FINANCIEREMENT]--> E-Drive 200 : Réallocation temporaire des ressources** : les 6 opérateurs spécialisés de la cellule A3 sont temporairement redéployés en renfort sur la cellule A1 (production série E-Drive 200) afin d'éviter le chômage technique. (04_cr_reunion_production_s33.md, 06_presentation_entreprise_novatec.md, 12_note_direction_financiere_q3.md)\n- E-Drive 200 --[VALIDE_PAR]--> Projet Gamma : E-Drive 200 (80 kW)** : moteur compact pour véhicules de livraison urbains (en production série depuis 2024, amélioré dans le cadre du Projet Gamma). (06_presentation_entreprise_novatec.md)\n- Entités clés : Claire Moreau (PERSONNE), E-Drive 400 (PRODUIT), E-Drive 600 HD (PRODUIT), ElectroVolt Systems (FOURNISSEUR), Julien Roche (PERSONNE), Onduleurs INV-90 (COMPOSANT), Projet Alpha (PROJET), Report au 6 octobre 2026 (EVENEMENT), Surcoûts directs (36 500 €) (RISQUE), VoltMobil Utilitaires (CLIENT)\n- Onduleurs INV-90 --[FOURNI_PAR]--> E-Drive 400 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md)\n- E-Drive 400 --[REPORTE_A/LIE_A]--> Projet Alpha : Après examen des risques techniques, réglementaires et commerciaux, la Direction Générale prononce un **No-Go pour le 15 septembre** et acte officiellement le **report du lancement commercial de l'E-Drive 400 (Projet Alpha) au 6 octobre 202 (05_cr_comite_pilotage_qualite.md, 06_presentation_entreprise_novatec.md, 08_rapport_fournisseur_electrovolt.md)\n- ElectroVolt Systems --[FOURNI_PAR/LIE_A]--> Onduleurs INV-90 : ElectroVolt Systems** fournit à NOVATEC les **onduleurs SiC INV-90** (architecture 800 V en carbure de silicium) utilisés dans le système **E-Drive 400** (Projet Alpha) et prévus pour le futur E-Drive 600 HD. (08_rapport_fournisseur_electrovolt.md, 10_note_logistique_approvisionnements.md, 12_note_direction_financiere_q3.md)\n- Entités clés : Beta Mécanique (FOURNISSEUR), Four F-2 (EQUIPEMENT), Four interne F-1 (EQUIPEMENT), Karim Benali (PERSONNE), Marc Delacroix (PERSONNE), NOVATEC (ENTREPRISE), Pièces X47 (COMPOSANT), Éric Dumas (PERSONNE)\n- Entités clés : Cellule d'assemblage A2 (EQUIPEMENT)\n- [Rapport de Maintenance Interne — Ateliers NOVATEC (T2-T3 2026) — 1. État des cellules d'assemblage internes]\n- **Cellule d'assemblage A2** : arrêt ponctuel de **6 heures** le 14 juillet 2026 suite à la dérive d'un capteur de couple sur le poste de vissage automatique. Capteur remplacé depuis le stock interne ; impact nul sur les livraisons clients.\n- **Cellule d'assemblage A3** : disponibilité technique **100 %**. Tous les outillages d'emmanchement et d'équilibrage dynamique ont passé la qualification géométrique le 24 juillet 2026. La ligne est techniquement prête à produire dès réception des composants.\n- 1. **Risque Critique — Beta Mécanique (Pièces X47)** : Fournisseur unique pour les arbres rotoriques traités thermiquement. L'absence d'équipement redondant chez ce sous-traitant expose directement la chaîne de production NOVATEC à tout arrêt machine majeur. Un plan de sécurisation est indispensable.",
+        "graph_paths": [],
+        "llm_judge_score": null,
+        "llm_judge_note": null
+      }
+    }
+  ]
+}
