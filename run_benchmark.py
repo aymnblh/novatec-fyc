@@ -50,10 +50,10 @@ def main() -> None:
 
     console.print(
         Panel.fit(
-            f"[bold cyan]Benchmark RAG Vectoriel vs GraphRAG — NOVATEC (Google Gemini API)[/bold cyan]\n"
-            f"Modèle : [green]{settings.gemini_model}[/green] | "
+            f"[bold cyan]Benchmark RAG Vectoriel (FAISS) vs GraphRAG (Neo4j) — NOVATEC[/bold cyan]\n"
+            f"Gemini : [green]{settings.gemini_model}[/green] | "
             f"Embeddings : [yellow]{settings.gemini_embedding_model}[/yellow] | "
-            f"FAISS top_k={settings.vector_top_k}",
+            f"Neo4j : [magenta]{settings.neo4j_uri}[/magenta]",
             border_style="cyan",
         )
     )
@@ -173,6 +173,7 @@ def main() -> None:
     console.print(f"   • Résultats JSON   : {json_path}")
     console.print(f"   • Graphe PNG       : {png_path}")
     console.print(f"   • Graphe Interactif: {html_path}")
+    graph_rag.close()
 
 
 if __name__ == "__main__":

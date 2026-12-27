@@ -19,6 +19,7 @@ import numpy as np
 from src.config import Settings
 from src.document_loader import Chunk, Document
 from src.llm_provider import EmbeddingClient, LLMClient
+from src.neo4j_store import Neo4jStore
 from src.vector_rag import RAGResponse, RetrievedChunk
 
 
@@ -170,17 +171,19 @@ def canonicalize_entity_name(raw_name: str, raw_type: str = "ENTITE") -> tuple[s
 
 
 class GraphRAG:
-    """Moteur GraphRAG complet : extraction KG, communautés, recherche locale multi-hop & globale."""
+    """Moteur GraphRAG complet adossé à Neo4j (Cypher) + Google Gemini API."""
 
     def __init__(
         self,
         settings: Settings,
         llm_client: LLMClient,
         embedding_client: EmbeddingClient,
+        neo4j_store: Neo4jStore | None = None,
     ) -> None:
         self.settings = settings
         self.llm = llm_client
         self.embedder = embedding_client
+        self.store: Neo4jStore = neo4j_store if neo4j_store is not None else Neo4jStore(settings)
         self.graph: nx.DiGraph = nx.DiGraph()
         self.chunks_by_id: dict[str, Chunk] = {}
         self.chunks_by_source: dict[str, list[Chunk]] = defaultdict(list)
@@ -191,9 +194,46 @@ class GraphRAG:
         self._entity_embeddings: np.ndarray | None = None
         self.extraction_mode: str = ""
 
+    def close(self) -> None:
+        self.store.close()
+
     @property
     def cache_path(self) -> Path:
         return self.settings.output_dir / "knowledge_graph.json"
+
+    def _hydrate_local_mirror_from_neo4j(self) -> str:
+        """Charge les entités, relations et communautés depuis Neo4j pour indexation embeddings & exports."""
+        self.graph = nx.DiGraph()
+        entities = self.store.fetch_all_entities()
+        relations = self.store.fetch_all_relations()
+        mode = "neo4j"
+        for node in entities:
+            nid = node["id"]
+            mode = str(node.get("extraction_mode", mode))
+            self.graph.add_node(
+                nid,
+                type=node.get("type", "ENTITE"),
+                descriptions=list(node.get("descriptions") or []),
+                sources=list(node.get("sources") or []),
+                chunk_ids=list(node.get("chunk_ids") or []),
+                community=int(node.get("community", 0)),
+            )
+        for edge in relations:
+            self.graph.add_edge(
+                edge["source"],
+                edge["target"],
+                relation=edge.get("relation", "LIE_A"),
+                relations=list(edge.get("relations") or [edge.get("relation", "LIE_A")]),
+                descriptions=list(edge.get("descriptions") or []),
+                sources=list(edge.get("sources") or []),
+                chunk_ids=list(edge.get("chunk_ids") or []),
+                weight=float(edge.get("weight", 1.0)),
+            )
+        self.communities, self.community_summaries = self.store.fetch_communities()
+        self.node_to_community = {
+            member: cid for cid, members in self.communities.items() for member in members
+        }
+        return mode
 
     def build_or_load(
         self,
@@ -201,25 +241,21 @@ class GraphRAG:
         chunks: list[Chunk],
         force_rebuild: bool = False,
     ) -> dict[str, Any]:
-        """Construit le graphe de connaissances (ou le recharge depuis le cache JSON)."""
+        """Construit le graphe via Gemini API et le persiste dans Neo4j (ou recharge depuis Neo4j)."""
         t0 = time.perf_counter()
         self.chunks_by_id = {c.chunk_id: c for c in chunks}
         self.chunks_by_source = defaultdict(list)
         for c in chunks:
             self.chunks_by_source[c.source].append(c)
 
-        desired_mode = f"gemini:{self.llm.model}"
+        desired_mode = f"neo4j+gemini:{self.llm.model}"
 
-        if not force_rebuild and self.cache_path.exists():
-            try:
-                loaded_mode = self._load_graph_json(self.cache_path)
-                if loaded_mode == desired_mode or loaded_mode.startswith("gemini:"):
-                    self.extraction_mode = f"{loaded_mode} (cache)"
-                    self._build_entity_index()
-                    elapsed_ms = (time.perf_counter() - t0) * 1000.0
-                    return self.get_stats(build_ms=elapsed_ms)
-            except Exception:
-                pass
+        if not force_rebuild and self.store.has_data():
+            loaded_mode = self._hydrate_local_mirror_from_neo4j()
+            self.extraction_mode = f"{loaded_mode} (Neo4j)"
+            self._build_entity_index()
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            return self.get_stats(build_ms=elapsed_ms)
 
         self.graph = nx.DiGraph()
         self._extract_graph_with_llm(documents, chunks)
@@ -227,6 +263,21 @@ class GraphRAG:
 
         self._detect_communities()
         self._summarize_communities()
+
+        # Persistance officielle dans Neo4j via requêtes Cypher MERGE
+        nodes_payload = [{"id": n, **data} for n, data in self.graph.nodes(data=True)]
+        edges_payload = [
+            {"source": u, "target": v, **data}
+            for u, v, data in self.graph.edges(data=True)
+        ]
+        self.store.save_graph(
+            nodes=nodes_payload,
+            edges=edges_payload,
+            communities=self.communities,
+            community_summaries=self.community_summaries,
+            extraction_mode=desired_mode,
+        )
+
         self._build_entity_index()
         self._save_graph_json(self.cache_path, desired_mode)
 
@@ -583,6 +634,7 @@ class GraphRAG:
             "num_nodes": self.graph.number_of_nodes(),
             "num_edges": self.graph.number_of_edges(),
             "num_communities": len(self.communities),
+            "graph_backend": f"Neo4j ({self.settings.neo4j_uri})",
             "extraction_mode": self.extraction_mode,
             "build_ms": round(build_ms, 2),
         }
@@ -768,15 +820,22 @@ class GraphRAG:
         communities_used: list[int] = []
         context_sections: list[str] = []
 
-        if mode == "global_communities":
-            # Recherche GLOBALE : agrège tous les résumés de communautés + hubs structurants du graphe
-            comm_blocks: list[str] = []
-            for cid in sorted(self.community_summaries.keys()):
-                communities_used.append(cid)
-                comm_blocks.append(self.community_summaries[cid])
-            context_sections.append("=== RÉSUMÉS DES COMMUNAUTÉS DU GRAPHE (GLOBAL SEARCH) ===\n" + "\n\n".join(comm_blocks))
+        cypher_used = ""
 
-            # Ajoute les chunks sources représentatifs des documents clés de synthèse
+        if mode == "global_communities":
+            # Recherche GLOBALE via Cypher Neo4j : récupère tous les résumés de communautés
+            cypher_used = "MATCH (c:Community) RETURN c.id, c.members, c.summary ORDER BY c.id"
+            _, fresh_summaries = self.store.fetch_communities()
+            summaries_map = fresh_summaries or self.community_summaries
+
+            comm_blocks: list[str] = []
+            for cid in sorted(summaries_map.keys()):
+                communities_used.append(cid)
+                comm_blocks.append(summaries_map[cid])
+            context_sections.append(
+                "=== RÉSUMÉS DES COMMUNAUTÉS NEO4J (GLOBAL SEARCH) ===\n" + "\n\n".join(comm_blocks)
+            )
+
             chunk_scores = self._score_chunks_for_nodes(set(self.graph.nodes()), question, limit=7)
             for ch, sc in chunk_scores:
                 retrieved_chunks.append(RetrievedChunk(chunk=ch, score=sc))
@@ -791,14 +850,17 @@ class GraphRAG:
                 context_sections.append("=== EXTRAITS DOCUMENTAIRES D'APPUI ===\n" + "\n\n".join(doc_blocks))
 
         else:
-            # Recherche LOCALE MULTI-HOP : entités d'ancrage -> traversée graphe -> chemins causaux -> chunks liés
-            edges, graph_paths, sub_nodes = self._traverse_multihop(
+            # Recherche LOCALE MULTI-HOP exécutée en Cypher directement dans Neo4j
+            edge_rows, graph_paths, sub_nodes, cypher_used = self.store.query_multihop_subgraph(
                 seed_entities, max_hops=self.settings.graph_max_hops
             )
+            edges: list[tuple[str, str, dict[str, Any]]] = [
+                (r["source"], r["target"], r) for r in edge_rows
+            ]
 
             if graph_paths:
                 context_sections.append(
-                    "=== CHAÎNES CAUSALES & CHEMINS MULTI-SAUTS EXTRAITS DU GRAPHE ===\n"
+                    "=== CHAÎNES CAUSALES & CHEMINS MULTI-SAUTS EXTRAITS DE NEO4J (CYPHER) ===\n"
                     + "\n".join(f"- Chaîne causale : {p}" for p in graph_paths)
                 )
 
@@ -817,7 +879,7 @@ class GraphRAG:
                             linked_chunk_ids.append(cid)
                     triple_lines.append(f"- {u} --[{rel}]--> {v} : {desc} [{', '.join(srcs)}]")
                 context_sections.append(
-                    "=== RELATIONS DU SOUS-GRAPHE PERTINENT ===\n" + "\n".join(triple_lines)
+                    "=== RELATIONS DU SOUS-GRAPHE NEO4J ===\n" + "\n".join(triple_lines)
                 )
             else:
                 linked_chunk_ids = []
@@ -908,6 +970,8 @@ class GraphRAG:
             communities_used=communities_used,
             search_mode=mode,
             metadata={
+                "graph_backend": f"Neo4j ({self.settings.neo4j_uri})",
+                "cypher_query": cypher_used,
                 "num_nodes": self.graph.number_of_nodes(),
                 "num_edges": self.graph.number_of_edges(),
                 "num_communities": len(self.communities),

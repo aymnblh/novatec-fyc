@@ -1,4 +1,4 @@
-"""Configuration centralisée (Google Gemini API uniquement) chargée depuis `.env`."""
+"""Configuration centralisée (Google Gemini API + Neo4j local) chargée depuis `.env`."""
 
 from __future__ import annotations
 
@@ -12,6 +12,10 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 DEFAULT_GEMINI_EMBEDDING_MODEL = "gemini-embedding-001"
+DEFAULT_NEO4J_URI = "bolt://localhost:7687"
+DEFAULT_NEO4J_USERNAME = "neo4j"
+DEFAULT_NEO4J_PASSWORD = "novatec2026"
+DEFAULT_NEO4J_DATABASE = "neo4j"
 
 
 def _env_bool(key: str, default: bool = False) -> bool:
@@ -23,7 +27,7 @@ def _env_bool(key: str, default: bool = False) -> bool:
 
 @dataclass
 class Settings:
-    """Paramètres d'exécution pour RAG Vectoriel et GraphRAG avec Google Gemini API."""
+    """Paramètres d'exécution pour RAG Vectoriel (FAISS) et GraphRAG (Neo4j) avec Gemini API."""
 
     # Chemins
     project_root: Path = PROJECT_ROOT
@@ -35,6 +39,12 @@ class Settings:
     gemini_api_key: str = ""
     gemini_model: str = DEFAULT_GEMINI_MODEL
     gemini_embedding_model: str = DEFAULT_GEMINI_EMBEDDING_MODEL
+
+    # Neo4j Local
+    neo4j_uri: str = DEFAULT_NEO4J_URI
+    neo4j_username: str = DEFAULT_NEO4J_USERNAME
+    neo4j_password: str = DEFAULT_NEO4J_PASSWORD
+    neo4j_database: str = DEFAULT_NEO4J_DATABASE
 
     # Hyperparamètres RAG & GraphRAG
     chunk_size: int = 520
@@ -56,6 +66,10 @@ class Settings:
         gemini_api_key: str | None = None,
         gemini_model: str | None = None,
         gemini_embedding_model: str | None = None,
+        neo4j_uri: str | None = None,
+        neo4j_username: str | None = None,
+        neo4j_password: str | None = None,
+        neo4j_database: str | None = None,
         vector_top_k: int | None = None,
         graph_max_hops: int | None = None,
     ) -> "Settings":
@@ -73,6 +87,14 @@ class Settings:
             gemini_api_key=api_key,
             gemini_model=model,
             gemini_embedding_model=emb_model,
+            neo4j_uri=(neo4j_uri or os.getenv("NEO4J_URI", "")).strip() or DEFAULT_NEO4J_URI,
+            neo4j_username=(neo4j_username or os.getenv("NEO4J_USERNAME", "")).strip() or DEFAULT_NEO4J_USERNAME,
+            neo4j_password=(
+                neo4j_password
+                if neo4j_password is not None and neo4j_password != ""
+                else os.getenv("NEO4J_PASSWORD", DEFAULT_NEO4J_PASSWORD)
+            ).strip(),
+            neo4j_database=(neo4j_database or os.getenv("NEO4J_DATABASE", "")).strip() or DEFAULT_NEO4J_DATABASE,
             chunk_size=int(os.getenv("CHUNK_SIZE", "520")),
             chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "80")),
             vector_top_k=vector_top_k if vector_top_k is not None else int(os.getenv("VECTOR_TOP_K", "4")),

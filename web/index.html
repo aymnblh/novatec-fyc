@@ -12,7 +12,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>NOVATEC — RAG Vectoriel vs GraphRAG</h1>
-      <span class="subtitle">Projet Alpha (E-Drive 400) · Propulsé par Google Gemini API</span>
+      <span class="subtitle">Projet Alpha (E-Drive 400) · Google Gemini API · FAISS vs Neo4j</span>
     </div>
 
     <div class="topbar-actions">
@@ -72,15 +72,15 @@
     <section class="chat-card">
       <div class="chat-head head-graph">
         <div>
-          <h2>Chatbot GraphRAG</h2>
-          <span id="graph-meta" class="meta-line">Graphe de connaissances + Communautés (Gemini API)</span>
+          <h2>Chatbot GraphRAG (Neo4j)</h2>
+          <span id="graph-meta" class="meta-line">Neo4j Cypher + Communautés (Gemini API)</span>
         </div>
         <span id="graph-stat" class="stat-pill">Prêt</span>
       </div>
 
       <div id="graph-messages" class="messages">
         <div class="empty-hint">
-          Extrait le graphe d'entités/relations via Gemini API et traverse les liens multi-sauts entre documents NOVATEC.
+          Stocke le graphe d'entités/relations dans <strong>Neo4j local</strong> et exécute des requêtes <strong>Cypher</strong> multi-sauts sur les documents NOVATEC.
         </div>
       </div>
 
@@ -101,7 +101,7 @@
   <div id="config-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Configuration Google Gemini API</h3>
+        <h3>Configuration Gemini API &amp; Neo4j Local</h3>
         <button id="close-config-btn" class="btn-close" type="button">✕</button>
       </div>
       <form id="config-form" class="config-form">
@@ -129,20 +129,36 @@
           </label>
         </div>
 
+        <label>
+          Neo4j URI (local Docker ou Neo4j Desktop)
+          <input id="cfg-neo4j-uri" type="text" value="bolt://localhost:7687" />
+        </label>
+
+        <div class="row-2">
+          <label>
+            Utilisateur Neo4j
+            <input id="cfg-neo4j-user" type="text" value="neo4j" />
+          </label>
+          <label>
+            Mot de passe Neo4j
+            <input id="cfg-neo4j-pass" type="password" placeholder="novatec2026" autocomplete="off" />
+          </label>
+        </div>
+
         <div class="row-2">
           <label>
             RAG top_k
             <input id="cfg-topk" type="number" min="1" max="12" value="4" />
           </label>
           <label>
-            GraphRAG max_hops
+            GraphRAG max_hops (Cypher)
             <input id="cfg-hops" type="number" min="1" max="6" value="4" />
           </label>
         </div>
 
         <label class="checkbox-row">
           <input type="checkbox" id="cfg-rebuild" />
-          Reconstruire le graphe de connaissances avec Gemini (ignore le cache)
+          Reconstruire et réimporter le graphe dans Neo4j avec Gemini
         </label>
 
         <div id="cfg-feedback" class="cfg-feedback hidden"></div>

@@ -12,7 +12,15 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.config import DEFAULT_GEMINI_EMBEDDING_MODEL, DEFAULT_GEMINI_MODEL, Settings
+from src.config import (
+    DEFAULT_GEMINI_EMBEDDING_MODEL,
+    DEFAULT_GEMINI_MODEL,
+    DEFAULT_NEO4J_DATABASE,
+    DEFAULT_NEO4J_PASSWORD,
+    DEFAULT_NEO4J_URI,
+    DEFAULT_NEO4J_USERNAME,
+    Settings,
+)
 from src.document_loader import Chunk, Document, chunk_documents, load_documents
 from src.graph_rag import CRITICAL_CAUSAL_NODES, ENTITY_TYPE_COLORS, GraphRAG
 from src.llm_provider import EmbeddingClient, LLMClient
@@ -32,6 +40,10 @@ class ConfigUpdateRequest(BaseModel):
     gemini_api_key: str = ""
     gemini_model: str = DEFAULT_GEMINI_MODEL
     gemini_embedding_model: str = DEFAULT_GEMINI_EMBEDDING_MODEL
+    neo4j_uri: str = DEFAULT_NEO4J_URI
+    neo4j_username: str = DEFAULT_NEO4J_USERNAME
+    neo4j_password: str = DEFAULT_NEO4J_PASSWORD
+    neo4j_database: str = DEFAULT_NEO4J_DATABASE
     vector_top_k: int | None = Field(default=None, ge=1, le=12)
     graph_max_hops: int | None = Field(default=None, ge=1, le=6)
     rebuild_graph: bool = False
@@ -67,6 +79,11 @@ class AppEngine:
             self.init_error = "Clé GEMINI_API_KEY manquante (.env ou bouton Configurer)."
 
     def _init_pipelines(self, force_rebuild_graph: bool = False) -> None:
+        if self.graph_rag is not None:
+            try:
+                self.graph_rag.close()
+            except Exception:
+                pass
         self.llm = LLMClient(self.settings)
         self.embedder = EmbeddingClient(self.settings)
 
@@ -96,6 +113,10 @@ class AppEngine:
             gemini_api_key=effective_key,
             gemini_model=req.gemini_model.strip() or DEFAULT_GEMINI_MODEL,
             gemini_embedding_model=req.gemini_embedding_model.strip() or DEFAULT_GEMINI_EMBEDDING_MODEL,
+            neo4j_uri=req.neo4j_uri.strip() or DEFAULT_NEO4J_URI,
+            neo4j_username=req.neo4j_username.strip() or DEFAULT_NEO4J_USERNAME,
+            neo4j_password=req.neo4j_password or self.settings.neo4j_password,
+            neo4j_database=req.neo4j_database.strip() or DEFAULT_NEO4J_DATABASE,
             vector_top_k=req.vector_top_k or self.settings.vector_top_k,
             graph_max_hops=req.graph_max_hops or self.settings.graph_max_hops,
         )
@@ -111,7 +132,7 @@ class AppEngine:
             self._init_pipelines(force_rebuild_graph=req.rebuild_graph)
         except Exception as exc:
             self.settings = prev_settings
-            raise HTTPException(status_code=400, detail=f"Erreur Gemini API : {exc}") from exc
+            raise HTTPException(status_code=400, detail=f"Erreur initialisation (Gemini / Neo4j) : {exc}") from exc
 
         return self.get_status()
 
@@ -123,6 +144,9 @@ class AppEngine:
             "llm_provider": "gemini",
             "gemini_model": self.settings.gemini_model,
             "gemini_embedding_model": self.settings.gemini_embedding_model,
+            "neo4j_uri": self.settings.neo4j_uri,
+            "neo4j_username": self.settings.neo4j_username,
+            "neo4j_database": self.settings.neo4j_database,
             "vector_store": self.vector_rag.active_store if self.vector_rag else "faiss (IndexFlatIP / cosinus)",
             "vector_top_k": self.settings.vector_top_k,
             "graph_max_hops": self.settings.graph_max_hops,

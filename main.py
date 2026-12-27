@@ -72,10 +72,10 @@ def main() -> None:
 
     console.print(
         Panel.fit(
-            f"[bold cyan]Comparateur RAG Vectoriel vs GraphRAG — NOVATEC (Gemini API)[/bold cyan]\n"
-            f"Modèle : [green]{settings.gemini_model}[/green] | "
+            f"[bold cyan]Comparateur RAG Vectoriel (FAISS) vs GraphRAG (Neo4j) — NOVATEC[/bold cyan]\n"
+            f"Gemini : [green]{settings.gemini_model}[/green] | "
             f"Embeddings : [yellow]{settings.gemini_embedding_model}[/yellow] | "
-            f"FAISS top_k={settings.vector_top_k}",
+            f"Neo4j : [magenta]{settings.neo4j_uri}[/magenta]",
             border_style="cyan",
         )
     )
@@ -105,26 +105,30 @@ def main() -> None:
         v_resp = vector_rag.query(q)
         g_resp = graph_rag.query(q)
         render_comparison(console, v_resp, g_resp)
+        graph_rag.close()
         return
 
     console.print(
         "[dim]Tapez votre question sur NOVATEC (ou 'demo' pour la question phare, 'quit' pour quitter).[/dim]\n"
     )
-    while True:
-        try:
-            q = console.input("[bold cyan]Question NOVATEC > [/bold cyan]").strip()
-        except (EOFError, KeyboardInterrupt):
-            break
-        if not q or q.lower() in {"quit", "exit", "q"}:
-            break
-        if q.lower() == "demo":
-            q = FLAGSHIP_QUESTION
-            console.print(f"[italic]{q}[/italic]\n")
+    try:
+        while True:
+            try:
+                q = console.input("[bold cyan]Question NOVATEC > [/bold cyan]").strip()
+            except (EOFError, KeyboardInterrupt):
+                break
+            if not q or q.lower() in {"quit", "exit", "q"}:
+                break
+            if q.lower() == "demo":
+                q = FLAGSHIP_QUESTION
+                console.print(f"[italic]{q}[/italic]\n")
 
-        v_resp = vector_rag.query(q)
-        g_resp = graph_rag.query(q)
-        render_comparison(console, v_resp, g_resp)
-        console.print()
+            v_resp = vector_rag.query(q)
+            g_resp = graph_rag.query(q)
+            render_comparison(console, v_resp, g_resp)
+            console.print()
+    finally:
+        graph_rag.close()
 
 
 if __name__ == "__main__":

@@ -107,6 +107,14 @@ function renderBotBubble(el, data, kind) {
       </details>`
     : "";
 
+  const cypherQuery = isGraph && data.metadata && data.metadata.cypher_query ? data.metadata.cypher_query : "";
+  const cypherHtml = cypherQuery
+    ? `<details class="chunks-drawer">
+        <summary>Voir la requête Cypher exécutée sur Neo4j</summary>
+        <div class="chunk-text" style="margin-top:6px;font-family:Consolas,monospace;">${escapeHtml(cypherQuery)}</div>
+      </details>`
+    : "";
+
   el.innerHTML = `
     <div class="msg-meta">
       <span>Mode : <strong>${escapeHtml(data.search_mode)}</strong></span>
@@ -117,6 +125,7 @@ function renderBotBubble(el, data, kind) {
     ${entitiesHtml}
     ${pathsHtml}
     ${sourcesHtml}
+    ${cypherHtml}
     ${chunksHtml}
   `;
 
@@ -208,10 +217,10 @@ async function refreshStatus() {
 
   const statusEl = document.getElementById("status-text");
   if (s.ready) {
-    statusEl.textContent = `Gemini · ${s.gemini_model}`;
+    statusEl.textContent = `Gemini (${s.gemini_model}) · Neo4j connecté`;
     statusEl.style.color = "#15803d";
   } else {
-    statusEl.textContent = "Clé GEMINI_API_KEY requise";
+    statusEl.textContent = s.has_api_key ? "Neo4j déconnecté (Config)" : "Clé GEMINI_API_KEY + Neo4j requis";
     statusEl.style.color = "#b91c1c";
   }
 
@@ -219,11 +228,13 @@ async function refreshStatus() {
     `FAISS + ${s.gemini_embedding_model} · top_k=${s.vector_top_k} · ${s.num_chunks} chunks`;
   const gs = s.graph_stats || {};
   document.getElementById("graph-meta").textContent = s.ready
-    ? `${gs.num_nodes ?? 0} entités · ${gs.num_edges ?? 0} relations · ${gs.num_communities ?? 0} communautés`
-    : "En attente de la clé GEMINI_API_KEY";
+    ? `Neo4j (${s.neo4j_uri}) · ${gs.num_nodes ?? 0} entités · ${gs.num_edges ?? 0} relations · ${gs.num_communities ?? 0} comm.`
+    : (s.error || "En attente de Gemini API + Neo4j local");
 
   document.getElementById("cfg-model").value = s.gemini_model;
   document.getElementById("cfg-embedding").value = s.gemini_embedding_model;
+  document.getElementById("cfg-neo4j-uri").value = s.neo4j_uri || "bolt://localhost:7687";
+  document.getElementById("cfg-neo4j-user").value = s.neo4j_username || "neo4j";
   document.getElementById("cfg-topk").value = s.vector_top_k;
   document.getElementById("cfg-hops").value = s.graph_max_hops;
 }
@@ -324,6 +335,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           gemini_api_key: document.getElementById("cfg-apikey").value.trim(),
           gemini_model: document.getElementById("cfg-model").value,
           gemini_embedding_model: document.getElementById("cfg-embedding").value,
+          neo4j_uri: document.getElementById("cfg-neo4j-uri").value.trim(),
+          neo4j_username: document.getElementById("cfg-neo4j-user").value.trim(),
+          neo4j_password: document.getElementById("cfg-neo4j-pass").value,
           vector_top_k: Number(document.getElementById("cfg-topk").value),
           graph_max_hops: Number(document.getElementById("cfg-hops").value),
           rebuild_graph: document.getElementById("cfg-rebuild").checked,

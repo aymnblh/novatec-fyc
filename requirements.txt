@@ -9,7 +9,8 @@ rich>=13.7.0
 # RAG Vectoriel (FAISS)
 faiss-cpu>=1.8.0
 
-# GraphRAG (NetworkX + visualisations)
+# GraphRAG (Neo4j local + détection de communautés + visualisations)
+neo4j>=5.26.0
 networkx>=3.2.1
 matplotlib>=3.8.0
 pyvis>=0.3.2
